@@ -87,19 +87,13 @@ export const formatDegrees = format(oneDecimal);
 export const formatEuros = format(euros);
 export const formatWatts = format(watts, ' W');
 
-const MODE_LABELS = { auto: 'Auto', heat: 'Verwarmen', cool: 'Koelen', off: 'Uit' };
-
-export function modeLabel({ id, title }) {
-  return MODE_LABELS[id] ?? title;
-}
-
 const ACTION_LABELS = { heat: 'Verwarmen', cool: 'Koelen', dehumidify: 'Ontvochtigen', idle: 'In rust' };
 
 /** One indicator, most important first: an open window or a switched off thermostat explains why nothing happens. */
-export function indicatorFor(room) {
+export function indicatorFor(room, on = room?.on) {
   if (!room) return null;
   if (room.windowOpen) return { kind: 'window', text: 'Raam open' };
-  if (room.mode?.value === 'off') return { kind: 'off', text: 'Uit' };
+  if (on === false) return { kind: 'off', text: 'Uit' };
   if (room.ventilation && room.ventilation.id !== 'none') return { kind: 'ventilate', text: room.ventilation.title };
   if (!room.action) return null;
   const { id, title } = room.action;

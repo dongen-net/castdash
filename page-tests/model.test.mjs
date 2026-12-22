@@ -6,7 +6,6 @@ import {
   formatEuros,
   formatWatts,
   indicatorFor,
-  modeLabel,
   noticeFor,
   parseParams,
   partLabel,
@@ -52,6 +51,14 @@ describe('stepSetpoint', () => {
 });
 
 describe('PendingValue', () => {
+  it('holds false as a changed value', () => {
+    const pending = new PendingValue();
+    const version = pending.change(false);
+    assert.equal(pending.shown(true), false);
+    pending.failed(version);
+    assert.equal(pending.shown(true), true);
+  });
+
   it('shows the change until Homey reports it', () => {
     const pending = new PendingValue();
     const version = pending.change(21);
@@ -101,11 +108,6 @@ describe('formatting', () => {
     assert.equal(formatEuros(undefined), '–');
     assert.equal(formatWatts(0), '0 W');
   });
-
-  it('prefers a short mode label over the one from Homey', () => {
-    assert.equal(modeLabel({ id: 'heat', title: 'Verhitten' }), 'Verwarmen');
-    assert.equal(modeLabel({ id: 'dry', title: 'Drogen' }), 'Drogen');
-  });
 });
 
 describe('noticeFor', () => {
@@ -130,7 +132,7 @@ describe('noticeFor', () => {
 });
 
 describe('indicatorFor', () => {
-  const room = { windowOpen: false, mode: { value: 'auto' }, action: { id: 'heat', title: 'Verwarmen' }, ventilation: { id: 'none', title: 'Niets' } };
+  const room = { windowOpen: false, on: true, action: { id: 'heat', title: 'Verwarmen' }, ventilation: { id: 'none', title: 'Niets' } };
 
   it('shows what Voto is doing', () => {
     assert.deepEqual(indicatorFor(room), { kind: 'heat', text: 'Verwarmen' });
@@ -141,9 +143,14 @@ describe('indicatorFor', () => {
 
   it('puts the reason that nothing happens first', () => {
     const advice = { id: 'cool', title: 'Raam open om te koelen' };
-    assert.equal(indicatorFor({ ...room, windowOpen: true, mode: { value: 'off' }, ventilation: advice }).kind, 'window');
-    assert.equal(indicatorFor({ ...room, mode: { value: 'off' }, ventilation: advice }).kind, 'off');
+    assert.equal(indicatorFor({ ...room, windowOpen: true, on: false, ventilation: advice }).kind, 'window');
+    assert.equal(indicatorFor({ ...room, on: false, ventilation: advice }).kind, 'off');
     assert.deepEqual(indicatorFor({ ...room, ventilation: advice }), { kind: 'ventilate', text: 'Raam open om te koelen' });
+  });
+
+  it('follows a switch that Homey has not confirmed yet', () => {
+    assert.equal(indicatorFor(room, false).kind, 'off');
+    assert.equal(indicatorFor({ ...room, on: false }, true).kind, 'heat');
   });
 
   it('stays away without data and copes with an unknown action', () => {

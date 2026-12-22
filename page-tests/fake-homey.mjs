@@ -16,7 +16,7 @@ const room = {
   available: true,
   temperature: 20.9,
   setpoint: { value: 20.5, min: 5, max: 30, step: 0.5 },
-  mode: { value: 'heat', options: ['auto', 'heat', 'cool', 'off'].map((id) => ({ id, title: id })) },
+  on: true,
   windowOpen: false,
   comfort: { id: 'too_cold', title: 'Te koud' },
   action: { id: 'heat', title: 'Verwarmen' },
@@ -45,9 +45,9 @@ async function handleApi(request, url) {
     case 'PUT /setpoint':
       room.setpoint.value = input.value;
       return [200, { value: input.value }];
-    case 'PUT /mode':
-      room.mode.value = input.mode;
-      return [200, { mode: input.mode }];
+    case 'PUT /power':
+      room.on = input.on;
+      return [200, { on: input.on }];
     default:
       return [404, {}];
   }

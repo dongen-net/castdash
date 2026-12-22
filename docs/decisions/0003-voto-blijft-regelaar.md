@@ -20,6 +20,7 @@ Het dashboard zet alleen `target_temperature` en `thermostat_mode` op het gekopp
 ## Gevolgen
 
 - Er is één plek die beslist wat er verwarmt of koelt.
-- De app begrenst het setpoint op het bereik en de stap van het Voto-apparaat en accepteert alleen modi die dat apparaat zelf kent.
+- De app begrenst het setpoint op het bereik en de stap van het Voto-apparaat en zet alleen modi die dat apparaat zelf kent.
+- De pagina stuurt alleen aan of uit, nooit een modus. Aan betekent: terug naar de laatste modus anders dan uit, of automatisch als die er niet is. De app onthoudt die modus per Hub en volgt ook wijzigingen van buiten het dashboard.
 - Koppelen kan alleen aan apparaten van `net.dongen.voto`. Bij elk schrijfverzoek controleert de app dat opnieuw.
 - Raam open en comfort zijn alleen ter informatie.

@@ -6,7 +6,6 @@ import {
   formatEuros,
   formatWatts,
   indicatorFor,
-  modeLabel,
   noticeFor,
   parseParams,
   partLabel,
@@ -23,7 +22,7 @@ const FAILURES_BEFORE_LOST = 2;
 
 const byId = (id) => document.getElementById(id);
 const setpoint = new PendingValue();
-const mode = new PendingValue();
+const power = new PendingValue();
 
 let client = null;
 let state = null;
@@ -32,29 +31,15 @@ let failures = 0;
 let actionFailed = false;
 let sendTimer = null;
 
-function renderModes(room) {
-  const options = room?.mode?.options ?? [];
-  const container = byId('modes');
-  const ids = options.map(({ id }) => id).join();
-  if (container.dataset.ids !== ids) {
-    container.dataset.ids = ids;
-    container.replaceChildren(
-      ...options.map((option) => {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.dataset.mode = option.id;
-        button.textContent = modeLabel(option);
-        button.addEventListener('click', () => chooseMode(option.id));
-        return button;
-      }),
-    );
-  }
-  const current = mode.shown(room?.mode?.value);
-  for (const button of container.children) button.setAttribute('aria-pressed', String(button.dataset.mode === current));
+function renderPower(on) {
+  const known = typeof on === 'boolean';
+  byId('power').disabled = !known;
+  byId('power').setAttribute('aria-checked', String(on === true));
+  byId('power-text').textContent = known ? (on ? 'Aan' : 'Uit') : '–';
 }
 
-function renderIndicator(room) {
-  const indicator = indicatorFor(room);
+function renderIndicator(room, on) {
+  const indicator = indicatorFor(room, on);
   byId('indicator').hidden = !indicator;
   if (!indicator) return;
   byId('indicator').dataset.kind = indicator.kind;
@@ -103,7 +88,10 @@ function render() {
   byId('dashboard').dataset.connection = error ? 'lost' : state ? 'ok' : 'loading';
   if (room) byId('room-name').textContent = room.name;
   byId('comfort').textContent = room?.comfort?.title ?? '';
-  renderIndicator(room);
+  // An app from before 0.3.0 sends no `on` and has no /power; the button then stays disabled.
+  const on = power.shown(room?.on);
+  renderIndicator(room, on);
+  renderPower(on);
   byId('temperature').textContent = formatDegrees(room?.temperature);
 
   const value = setpoint.shown(room?.setpoint?.value ?? null);
@@ -111,7 +99,6 @@ function render() {
   document.querySelector('.setpoint').classList.toggle('pending', setpoint.active);
   byId('down').disabled = !room?.setpoint || value === null || value <= room.setpoint.min;
   byId('up').disabled = !room?.setpoint || value === null || value >= room.setpoint.max;
-  renderModes(room);
 
   byId('today').textContent = formatEuros(costs?.todayEur ?? costs?.actual);
   renderParts(costs);
@@ -140,7 +127,7 @@ async function refresh() {
     failures = 0;
     actionFailed = false;
     setpoint.observe(state.room?.setpoint?.value, Date.now());
-    mode.observe(state.room?.mode?.value, Date.now());
+    power.observe(state.room?.on, Date.now());
   } catch (err) {
     failures += 1;
     if (err instanceof DeniedError) error = 'denied';
@@ -154,9 +141,12 @@ async function poll() {
   setTimeout(poll, POLL_MS);
 }
 
-async function send(pending, version, write) {
+/** `store` puts the accepted value in the last known state, so a later failed change falls back to it and not to an older poll. */
+async function send(pending, version, write, store) {
   try {
-    pending.sent(version, await write(), Date.now());
+    const accepted = await write();
+    if (state?.room) store(state.room, accepted);
+    pending.sent(version, accepted, Date.now());
   } catch {
     pending.failed(version);
     actionFailed = true;
@@ -172,15 +162,21 @@ function changeSetpoint(direction) {
   const version = setpoint.change(value);
   actionFailed = false;
   clearTimeout(sendTimer);
-  sendTimer = setTimeout(() => send(setpoint, version, () => client.setSetpoint(value)), SETPOINT_SEND_DELAY_MS);
+  const store = (room, accepted) => {
+    if (room.setpoint) room.setpoint.value = accepted;
+  };
+  sendTimer = setTimeout(() => send(setpoint, version, () => client.setSetpoint(value), store), SETPOINT_SEND_DELAY_MS);
   render();
 }
 
-function chooseMode(id) {
-  const version = mode.change(id);
+function togglePower() {
+  const on = !power.shown(state?.room?.on);
+  const version = power.change(on);
   actionFailed = false;
   render();
-  void send(mode, version, () => client.setMode(id));
+  void send(power, version, () => client.setPower(on), (room, accepted) => {
+    room.on = accepted;
+  });
 }
 
 function start() {
@@ -196,6 +192,7 @@ function start() {
   client = new HomeyClient(params);
   byId('down').addEventListener('click', () => changeSetpoint(-1));
   byId('up').addEventListener('click', () => changeSetpoint(1));
+  byId('power').addEventListener('click', togglePower);
   void poll();
 }
 

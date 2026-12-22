@@ -1,6 +1,6 @@
 {
   "name": "net.dongen.castdash",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Touch dashboard that stays cast on a Google Nest Hub",
   "main": "app.js",
   "private": true,

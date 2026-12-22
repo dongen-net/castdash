@@ -1,10 +1,11 @@
 # castdash
 
-Houdt een touch-dashboard op een Google Nest Hub. Links bedien je de kamer via [Voto](docs/decisions/0003-voto-blijft-regelaar.md) (setpoint en modus), rechts zie je wat energie en water vandaag kosten volgens de Kostenmonitor. Is de Hub klaar met iets anders, dan komt het dashboard vanzelf terug.
+Houdt een touch-dashboard op een Google Nest Hub. Links bedien je de kamer via [Voto](docs/decisions/0003-voto-blijft-regelaar.md) (setpoint en aan/uit), rechts zie je wat energie en water vandaag kosten volgens de Kostenmonitor. Is de Hub klaar met iets anders, dan komt het dashboard vanzelf terug.
 
 ## Wat er op het scherm staat
 
 - **Indicator onder de temperatuur**: raam open, uit, ventilatieadvies, verwarmen, koelen, ontvochtigen of in rust. Er is er één tegelijk; een open raam gaat voor, want dan regelt Voto niet.
+- **Aan/uit**: uit zet de Voto uit; aan zet hem terug in de laatste stand van voor het uitzetten. De app volgt die stand ook als je hem via Homey of op de Voto zelf wijzigt. Is er nog geen stand bekend, dan wordt het automatisch. De stand kiezen doe je in Homey of op de Voto.
 - **Ring**: de kosten van vandaag, verdeeld over stroom, gas, water en vaste lasten, in de kleuren van het scherm van de Kostenmonitor.
 - **Pijl met percentage**: groen onder vorig jaar, rood erboven. De Kostenmonitor vergelijkt met hetzelfde deel van dezelfde dag vorig jaar en corrigeert voor het weer.
 
@@ -74,7 +75,7 @@ De eindpunten voor de pagina hebben geen Homey-token nodig, wel de Hub en de sle
 |---|---|---|
 | `GET /state?hub=&key=` | | `DashboardState` in `app/app.ts`: kamer en kosten van vandaag |
 | `PUT /setpoint` | `{ hub, key, value }` | `{ value }`, afgerond op de stap en begrensd op het bereik van de Voto |
-| `PUT /mode` | `{ hub, key, mode }` | `{ mode }`; alleen modi die de Voto zelf kent |
+| `PUT /power` | `{ hub, key, on }` | `{ on }`; de app kiest zelf de modus |
 
 Een sleutel geeft alleen toegang tot de Voto die aan die Hub is gekoppeld. `/hubs`, `/hubs/:id/voto` en `/hubs/:id/key` zijn voor de instellingenpagina en vereisen een Homey-login.
 

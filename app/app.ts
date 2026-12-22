@@ -5,16 +5,27 @@ import { ApiError } from './lib/apiError';
 import type { CostsState } from './lib/costs';
 import { toCostsState } from './lib/costs';
 import { isHubKeyValid } from './lib/hubKey';
+import { modeForPower, modeToRemember } from './lib/power';
 import type { ApiDevice, RoomState } from './lib/room';
-import { checkMode, isVotoDevice, limitSetpoint, toRoomState } from './lib/room';
+import { isVotoDevice, limitSetpoint, MODE_OFF, modeOf, toRoomState } from './lib/room';
 
 const COST_MONITOR_APP_ID = 'net.dongen.costmonitor';
+/** Safety net for mode changes the live subscription misses, for example while Homey restarts the Voto app. */
+const MODE_SYNC_INTERVAL_MS = 60_000;
+
+interface CapabilitySubscription {
+  destroy(): void;
+}
+
+interface LiveDevice extends ApiDevice {
+  makeCapabilityInstance(capabilityId: string, listener: (value: unknown) => void): CapabilitySubscription;
+}
 
 /** Narrow view on homey-api: the package ships without usable types for the managers used here. */
 interface HomeyApiClient {
   devices: {
     getDevices(o: { $cache: boolean }): Promise<Record<string, ApiDevice>>;
-    getDevice(o: { id: string; $cache: boolean }): Promise<ApiDevice>;
+    getDevice(o: { id: string; $cache: boolean }): Promise<LiveDevice>;
     setCapabilityValue(o: { deviceId: string; capabilityId: string; value: unknown }): Promise<unknown>;
   };
   zones: { getZone(o: { id: string }): Promise<{ name: string }> };
@@ -36,6 +47,7 @@ export interface HubSummary {
 export default class CastDashApp extends Homey.App {
   private api!: HomeyApiClient;
   private readonly failing = new Set<string>();
+  private readonly modeSubscriptions = new Map<string, CapabilitySubscription>();
 
   async onInit(): Promise<void> {
     const api: unknown = await HomeyAPI.createAppAPI({ homey: this.homey });
@@ -44,6 +56,7 @@ export default class CastDashApp extends Homey.App {
     // Homey stops apps that ignore these warnings; the app holds no large buffers, so logging the reading is enough to act on.
     this.homey.on('memwarn', (data: unknown) => this.error('Geheugenwaarschuwing van Homey', data));
     this.homey.on('cpuwarn', (data: unknown) => this.error('CPU-waarschuwing van Homey', data));
+    this.homey.setInterval(() => void this.syncModes(), MODE_SYNC_INTERVAL_MS);
   }
 
   async dashboardState(hubId: unknown, key: unknown): Promise<DashboardState> {
@@ -64,11 +77,24 @@ export default class CastDashApp extends Homey.App {
     return setpoint;
   }
 
-  async setMode(hubId: unknown, key: unknown, value: unknown): Promise<string> {
-    const voto = await this.linkedVoto(this.authorise(hubId, key));
-    const mode = checkMode(voto, value);
+  async setPower(hubId: unknown, key: unknown, on: unknown): Promise<boolean> {
+    const hub = this.authorise(hubId, key);
+    const voto = await this.linkedVoto(hub);
+    await this.rememberMode(voto.id, modeOf(voto));
+    const mode = modeForPower(voto, on, hub.lastMode());
     await this.api.devices.setCapabilityValue({ deviceId: voto.id, capabilityId: 'thermostat_mode', value: mode });
-    return mode;
+    return mode !== MODE_OFF;
+  }
+
+  /** Follows the mode of every linked Voto, so switching on returns to it whoever changed it. Never rejects. */
+  async syncModes(): Promise<void> {
+    const linked = new Set(this.hubs().flatMap((hub) => hub.votoId() ?? []));
+    for (const [votoId, subscription] of this.modeSubscriptions) {
+      if (linked.has(votoId)) continue;
+      subscription.destroy();
+      this.modeSubscriptions.delete(votoId);
+    }
+    await Promise.all([...linked].map((votoId) => this.orNull('Modus van Voto volgen', () => this.followMode(votoId))));
   }
 
   async listVotos(): Promise<{ id: string; name: string }[]> {
@@ -88,17 +114,37 @@ export default class CastDashApp extends Homey.App {
     if (!hub) throw new ApiError(404, 'Onbekende Hub');
     if (votoId === null) {
       await hub.linkVoto(null);
+      await this.syncModes();
       return;
     }
     const voto = (await this.listVotos()).find(({ id }) => id === votoId);
     if (!voto) throw new ApiError(400, 'Dit is geen Voto-apparaat');
     await hub.linkVoto(voto);
+    await this.syncModes();
   }
 
   async renewKey(hubId: unknown): Promise<void> {
     const hub = this.findHub(hubId);
     if (!hub) throw new ApiError(404, 'Onbekende Hub');
     await hub.renewKey();
+  }
+
+  private async followMode(votoId: string): Promise<null> {
+    const voto = await this.api.devices.getDevice({ id: votoId, $cache: false });
+    if (!this.modeSubscriptions.has(votoId)) {
+      const subscription = voto.makeCapabilityInstance('thermostat_mode', (mode) => {
+        this.rememberMode(votoId, mode).catch((err: unknown) => this.error('Modus onthouden mislukt', err));
+      });
+      this.modeSubscriptions.set(votoId, subscription);
+    }
+    await this.rememberMode(votoId, modeOf(voto));
+    return null;
+  }
+
+  private async rememberMode(votoId: string, value: unknown): Promise<void> {
+    const mode = modeToRemember(value);
+    if (mode === null) return;
+    await Promise.all(this.hubs().filter((hub) => hub.votoId() === votoId).map((hub) => hub.rememberMode(mode)));
   }
 
   private hubs(): NestHubDevice[] {

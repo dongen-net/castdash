@@ -1,6 +1,6 @@
 # castdash
 
-Keeps a touch dashboard on a Google Nest Hub: room control through Voto (setpoint, mode) and today's running cost from Cost Monitor. A Homey app casts the page and serves its data; the page itself is static and hosted on GitHub Pages.
+Keeps a touch dashboard on a Google Nest Hub: room control through Voto (setpoint, on/off) and today's running cost from Cost Monitor. A Homey app casts the page and serves its data; the page itself is static and hosted on GitHub Pages.
 
 Documentation and user-facing text are in Dutch. Code, identifiers and commit messages are in English.
 
@@ -11,7 +11,7 @@ Documentation and user-facing text are in Dutch. Code, identifiers and commit me
 ```
 Voto device ──┐                             ┌── GitHub Pages (page/)
               ├─ Homey ── app/ ──castv2──> Nest Hub: DashCast ── page
-Cost Monitor ─┘            └────── /state, /setpoint, /mode <─────┘
+Cost Monitor ─┘            └────── /state, /setpoint, /power <────┘
 ```
 
 - **`app/`**: Homey SDK v3 app in TypeScript. One device per Hub.
@@ -30,7 +30,7 @@ Cost Monitor ─┘            └────── /state, /setpoint, /mode <�
 | `lib/dashboard.ts` | `decide()`: what to do given the running apps and our session |
 | `lib/castClient.ts`, `lib/castFrame.ts` | The part of the Cast v2 protocol this app needs, over TLS |
 | `lib/castUrl.ts` | Homey's HTTPS address and the URL that is cast |
-| `lib/hubKey.ts`, `lib/timeWindow.ts`, `lib/room.ts`, `lib/costs.ts` | Key check, time window, Voto limits and mapping, Cost Monitor mapping |
+| `lib/hubKey.ts`, `lib/timeWindow.ts`, `lib/room.ts`, `lib/power.ts`, `lib/costs.ts` | Key check, time window, Voto limits and mapping, mode for on/off, Cost Monitor mapping |
 
 Everything in `lib/` is free of the Homey SDK. Add new logic there with a test.
 
@@ -45,7 +45,7 @@ Everything in `lib/` is free of the Homey SDK. Add new logic there with a test.
 
 ## Rules that are easy to break
 
-- **Voto stays the controller.** Write only `target_temperature` and `thermostat_mode` of the linked Voto. No climate logic here.
+- **Voto stays the controller.** Write only `target_temperature` and `thermostat_mode` of the linked Voto. No climate logic here. The page only sends on or off; the app returns to the last mode other than off, kept per Hub in the device store and followed live.
 - **Never stop or replace someone else's session.** The app stops only a session it started (`DashboardSession` in the device store) or a leftover idle screen.
 - **An idle Nest Hub reports no apps at all**, not the backdrop. Both count as idle.
 - **Every public endpoint checks Hub and key first**, with one identical 403 for an unknown Hub and a wrong key.
