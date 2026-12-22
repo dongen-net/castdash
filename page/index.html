@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <title>CastDash</title>
+  <link rel="icon" href="dot.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main id="dashboard" data-connection="loading">
+    <section class="room" aria-label="Kamer">
+      <header>
+        <h1 id="room-name">CastDash</h1>
+        <span id="comfort" class="comfort"></span>
+        <span id="window" class="window" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16v18H4zM12 3v18M12 6l-5 2v11l5 2"/></svg>
+          Raam open
+        </span>
+      </header>
+
+      <p class="temperature"><span id="temperature">–</span><small>°C</small></p>
+
+      <div class="setpoint">
+        <button id="down" type="button" aria-label="Kouder" disabled>−</button>
+        <p><span class="label">Ingesteld</span><span id="setpoint">–</span></p>
+        <button id="up" type="button" aria-label="Warmer" disabled>+</button>
+      </div>
+
+      <div id="modes" class="modes" role="group" aria-label="Modus"></div>
+    </section>
+
+    <section class="costs" id="costs" aria-label="Kosten">
+      <header><span id="clock"></span></header>
+      <dl>
+        <div class="primary"><dt>Vandaag</dt><dd id="today">–</dd></div>
+        <div><dt>Verwacht vandaag</dt><dd id="forecast">–</dd></div>
+        <div><dt>Nu per uur</dt><dd id="per-hour">–</dd></div>
+        <div><dt>Huis</dt><dd id="house">–</dd></div>
+        <div><dt>Airco</dt><dd id="airco">–</dd></div>
+      </dl>
+    </section>
+
+    <p id="notice" class="notice" role="status" hidden></p>
+  </main>
+  <cast-media-player></cast-media-player>
+</body>
+</html>

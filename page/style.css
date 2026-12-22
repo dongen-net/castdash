@@ -1,0 +1,126 @@
+:root {
+  --background: #0e1315;
+  --panel: #171e21;
+  --control: #263136;
+  --text: #f1f5f5;
+  --muted: #9fb0b5;
+  --accent: #5cc4d1;
+  --heat: #ff9d5c;
+  --cool: #6db4ff;
+  --warning: #ffcc66;
+}
+
+/* The Cast framework lays <touch-controls> over the page, which swallows every tap. */
+cast-media-player,
+touch-controls {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+html, body { height: 100%; }
+
+body {
+  background: var(--background);
+  color: var(--text);
+  font-family: Roboto, "Google Sans", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[hidden] { display: none !important; }
+
+main {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: 1.65fr 1fr;
+  height: 100%;
+  max-height: 600px;
+  max-width: 1024px;
+  margin: auto;
+  padding: 20px;
+}
+
+section {
+  background: var(--panel);
+  border-radius: 28px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 24px 28px;
+}
+
+section header { align-items: center; display: flex; gap: 20px; min-height: 40px; }
+
+h1 { font-size: 32px; font-weight: 500; }
+
+.comfort { color: var(--muted); font-size: 26px; }
+
+.window {
+  align-items: center;
+  color: var(--warning);
+  display: flex;
+  font-size: 26px;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.window svg { fill: none; height: 36px; stroke: currentColor; stroke-linejoin: round; stroke-width: 2; width: 36px; }
+
+.temperature { font-size: 148px; font-weight: 300; line-height: 1; margin: auto 0; text-align: center; }
+.temperature small { color: var(--muted); font-size: 44px; margin-left: 8px; vertical-align: 64px; }
+
+.setpoint { align-items: center; display: flex; justify-content: space-between; }
+.setpoint p { font-size: 76px; font-weight: 500; line-height: 1; text-align: center; }
+.setpoint.pending p { color: var(--accent); }
+.label { color: var(--muted); display: block; font-size: 24px; font-weight: 400; margin-bottom: 8px; }
+
+button {
+  background: var(--control);
+  border: 0;
+  border-radius: 24px;
+  color: var(--text);
+  font: inherit;
+  touch-action: manipulation;
+}
+
+button:active { filter: brightness(1.4); }
+button:disabled { opacity: 0.35; }
+
+.setpoint button { font-size: 80px; height: 124px; line-height: 1; width: 164px; }
+
+.modes { display: grid; gap: 12px; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; margin-top: 24px; min-height: 72px; }
+.modes button { font-size: 24px; height: 72px; padding: 0; }
+.modes button[aria-pressed="true"] { background: var(--accent); color: var(--background); font-weight: 600; }
+.modes button[aria-pressed="true"][data-mode="heat"] { background: var(--heat); }
+.modes button[aria-pressed="true"][data-mode="cool"] { background: var(--cool); }
+.modes button[aria-pressed="true"][data-mode="off"] { background: var(--muted); }
+
+.costs header { color: var(--muted); font-size: 32px; justify-content: flex-end; }
+.costs dl { display: flex; flex: 1; flex-direction: column; justify-content: space-between; }
+.costs dl div { align-items: baseline; display: flex; justify-content: space-between; }
+.costs dt { color: var(--muted); font-size: 24px; }
+.costs dd { font-size: 34px; }
+.costs .primary { display: block; }
+.costs .primary dd { font-size: 82px; font-weight: 300; line-height: 1.15; }
+.costs.stale dd { opacity: 0.45; }
+
+main[data-connection="lost"] section { opacity: 0.4; }
+
+.notice {
+  background: var(--warning);
+  border-radius: 16px;
+  color: #221a05;
+  font-size: 26px;
+  font-weight: 500;
+  left: 50%;
+  max-width: 90%;
+  padding: 14px 28px;
+  pointer-events: none;
+  position: fixed;
+  top: 28px;
+  transform: translateX(-50%);
+}
