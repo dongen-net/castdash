@@ -55,7 +55,7 @@ Everything in `lib/` is free of the Homey SDK. Add new logic there with a test.
 
 ## API contract
 
-`DashboardState` in `app/app.ts` is shared by the app and the page. They deploy separately, so change it in a compatible way or raise `v`.
+`DashboardState` in `app/app.ts` is shared by the app and the page. They deploy separately, so change it in a compatible way or raise `v`; the page must also work with the app version before it. The app version is part of the cast URL, so raise it when Hubs should load a changed page.
 
 ## Commands
 

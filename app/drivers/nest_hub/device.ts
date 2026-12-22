@@ -33,6 +33,7 @@ export default class NestHubDevice extends Homey.Device {
       isWanted: () => this.getCapabilityValue('onoff') === true && this.isInTimeWindow(),
       castUrl: async () =>
         buildCastUrl({
+          version: String((this.homey.manifest as { version: unknown }).version),
           homey: homeyOrigin(await this.homey.cloud.getLocalAddress()),
           hub: this.hubId(),
           key: String(this.hubKey()),

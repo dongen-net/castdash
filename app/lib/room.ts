@@ -27,22 +27,32 @@ export interface ApiDevice {
   capabilitiesObj?: Record<string, ApiCapability | undefined> | null;
 }
 
+interface Choice {
+  id: string;
+  title: string;
+}
+
 export interface RoomState {
   name: string;
   available: boolean;
   temperature: number | null;
   setpoint: { value: number | null; min: number; max: number; step: number } | null;
-  mode: { value: string | null; options: { id: string; title: string }[] } | null;
+  mode: { value: string | null; options: Choice[] } | null;
   windowOpen: boolean;
-  comfort: { id: string; title: string } | null;
+  comfort: Choice | null;
+  /** What Voto wants for the room right now: idle, heat, cool or dehumidify. */
+  action: Choice | null;
+  ventilation: Choice | null;
 }
 
 export function isVotoDevice(device: ApiDevice): boolean {
   return device.ownerUri === VOTO_APP_URI || device.driverUri === VOTO_APP_URI;
 }
 
-const options = (capability: ApiCapability | undefined): { id: string; title: string }[] =>
+const options = (capability: ApiCapability | undefined): Choice[] =>
   (capability?.values ?? []).map(({ id, title }) => ({ id, title: title ?? id }));
+const currentChoice = (capability: ApiCapability | undefined): Choice | null =>
+  options(capability).find(({ id }) => id === capability?.value) ?? null;
 
 function setpointRange(device: ApiDevice): { value: number | null; min: number; max: number; step: number } | null {
   const capability = device.capabilitiesObj?.['target_temperature'];
@@ -56,7 +66,6 @@ function setpointRange(device: ApiDevice): { value: number | null; min: number; 
 export function toRoomState(device: ApiDevice, zoneName: string): RoomState {
   const capabilities = device.capabilitiesObj ?? {};
   const mode = capabilities['thermostat_mode'];
-  const comfort = capabilities['comfort_state'];
   return {
     name: zoneName,
     available: device.available,
@@ -64,7 +73,9 @@ export function toRoomState(device: ApiDevice, zoneName: string): RoomState {
     setpoint: setpointRange(device),
     mode: mode ? { value: typeof mode.value === 'string' ? mode.value : null, options: options(mode) } : null,
     windowOpen: capabilities['context_window']?.value === true,
-    comfort: options(comfort).find(({ id }) => id === comfort?.value) ?? null,
+    comfort: currentChoice(capabilities['comfort_state']),
+    action: currentChoice(capabilities['climate_action']),
+    ventilation: currentChoice(capabilities['ventilation_advice']),
   };
 }
 

@@ -93,6 +93,51 @@ export function modeLabel({ id, title }) {
   return MODE_LABELS[id] ?? title;
 }
 
+const ACTION_LABELS = { heat: 'Verwarmen', cool: 'Koelen', dehumidify: 'Ontvochtigen', idle: 'In rust' };
+
+/** One indicator, most important first: an open window or a switched off thermostat explains why nothing happens. */
+export function indicatorFor(room) {
+  if (!room) return null;
+  if (room.windowOpen) return { kind: 'window', text: 'Raam open' };
+  if (room.mode?.value === 'off') return { kind: 'off', text: 'Uit' };
+  if (room.ventilation && room.ventilation.id !== 'none') return { kind: 'ventilate', text: room.ventilation.title };
+  if (!room.action) return null;
+  const { id, title } = room.action;
+  return id in ACTION_LABELS ? { kind: id, text: ACTION_LABELS[id] } : { kind: 'idle', text: title };
+}
+
+const PART_LABELS = { electricity: 'Stroom', gas: 'Gas', water: 'Water', fixed: 'Vast' };
+
+export function partLabel(key) {
+  return PART_LABELS[key] ?? key;
+}
+
+/** Gap between two segments, in percent of the ring. */
+const RING_GAP = 0.6;
+
+/** Segments in percent of the ring. A negative part (feed-in worth more than usage) has no place in a ring. */
+export function ringSegments(parts) {
+  const total = parts.reduce((sum, { eur }) => sum + Math.max(0, eur), 0);
+  if (total === 0) return [];
+  let start = 0;
+  return parts.flatMap(({ key, eur }) => {
+    const share = (Math.max(0, eur) / total) * 100;
+    const segment = { key, start, length: share - RING_GAP };
+    start += share;
+    return segment.length > 0 ? [segment] : [];
+  });
+}
+
+/** Below last year is good, above is bad; the arrow repeats what the colour says. */
+export function describeDelta(deltaPct) {
+  if (deltaPct === null || deltaPct === undefined) return null;
+  const rounded = Math.round(deltaPct);
+  if (rounded === 0) return { trend: 'equal', text: '=', label: 'als vorig jaar' };
+  return rounded < 0
+    ? { trend: 'below', text: `▼ ${-rounded}%`, label: 'onder vorig jaar' }
+    : { trend: 'above', text: `▲ ${rounded}%`, label: 'boven vorig jaar' };
+}
+
 export function noticeFor({ error, state }) {
   if (error === 'denied') return 'Geen toegang: de sleutel van deze Hub klopt niet';
   if (error === 'lost') return 'Geen verbinding met Homey';

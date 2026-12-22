@@ -12,9 +12,12 @@ export function homeyOrigin(localAddress: string): string {
   return `https://${ip.replaceAll('.', '-')}.homey.homeylocal.com`;
 }
 
-/** Everything goes in the fragment, which browsers never send to the server that hosts the page. */
-export function buildCastUrl({ homey, hub, key }: { homey: string; hub: string; key: string }): string {
-  return `${PAGE_URL}#${new URLSearchParams({ homey, hub, key }).toString()}`;
+/**
+ * Everything about the house goes in the fragment, which browsers never send to the server that hosts the page. The
+ * app version is in the query, so an updated app casts again and the Hub loads the current page.
+ */
+export function buildCastUrl({ version, homey, hub, key }: { version: string; homey: string; hub: string; key: string }): string {
+  return `${PAGE_URL}?v=${encodeURIComponent(version)}#${new URLSearchParams({ homey, hub, key }).toString()}`;
 }
 
 export function hashUrl(url: string): string {

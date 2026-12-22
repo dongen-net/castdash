@@ -1,6 +1,19 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { formatDegrees, formatEuros, formatWatts, modeLabel, noticeFor, parseParams, PendingValue, stepSetpoint } from '../page/model.js';
+import {
+  describeDelta,
+  formatDegrees,
+  formatEuros,
+  formatWatts,
+  indicatorFor,
+  modeLabel,
+  noticeFor,
+  parseParams,
+  partLabel,
+  PendingValue,
+  ringSegments,
+  stepSetpoint,
+} from '../page/model.js';
 
 const homey = 'https://192-168-1-10.homey.homeylocal.com';
 const hashFor = (params) => `#${new URLSearchParams(params)}`;
@@ -113,5 +126,65 @@ describe('noticeFor', () => {
     assert.match(notice({ linked: true, room: { available: false }, costs }), /niet bereikbaar/);
     assert.match(notice({ linked: true, room, costs: null }), /Kostenmonitor/);
     assert.match(notice({ linked: true, room, costs: { stale: true } }), /niet actueel/);
+  });
+});
+
+describe('indicatorFor', () => {
+  const room = { windowOpen: false, mode: { value: 'auto' }, action: { id: 'heat', title: 'Verwarmen' }, ventilation: { id: 'none', title: 'Niets' } };
+
+  it('shows what Voto is doing', () => {
+    assert.deepEqual(indicatorFor(room), { kind: 'heat', text: 'Verwarmen' });
+    assert.equal(indicatorFor({ ...room, action: { id: 'cool', title: 'x' } }).text, 'Koelen');
+    assert.equal(indicatorFor({ ...room, action: { id: 'dehumidify', title: 'x' } }).text, 'Ontvochtigen');
+    assert.equal(indicatorFor({ ...room, action: { id: 'idle', title: 'Niets' } }).text, 'In rust');
+  });
+
+  it('puts the reason that nothing happens first', () => {
+    const advice = { id: 'cool', title: 'Raam open om te koelen' };
+    assert.equal(indicatorFor({ ...room, windowOpen: true, mode: { value: 'off' }, ventilation: advice }).kind, 'window');
+    assert.equal(indicatorFor({ ...room, mode: { value: 'off' }, ventilation: advice }).kind, 'off');
+    assert.deepEqual(indicatorFor({ ...room, ventilation: advice }), { kind: 'ventilate', text: 'Raam open om te koelen' });
+  });
+
+  it('stays away without data and copes with an unknown action', () => {
+    assert.equal(indicatorFor(null), null);
+    assert.equal(indicatorFor({ windowOpen: false }), null);
+    assert.deepEqual(indicatorFor({ ...room, action: { id: 'defrost', title: 'Ontdooien' } }), { kind: 'idle', text: 'Ontdooien' });
+  });
+});
+
+describe('ringSegments', () => {
+  it('divides the ring by cost, one after the other', () => {
+    const segments = ringSegments([{ key: 'electricity', eur: 3 }, { key: 'gas', eur: 1 }]);
+    assert.deepEqual(segments.map(({ key, start }) => [key, start]), [['electricity', 0], ['gas', 75]]);
+    assert.ok(segments[0].length < 75 && segments[0].length > 74);
+  });
+
+  it('leaves out parts that are zero, negative or too small to see', () => {
+    const parts = [{ key: 'electricity', eur: -2 }, { key: 'gas', eur: 0 }, { key: 'water', eur: 0.001 }, { key: 'fixed', eur: 1 }];
+    assert.deepEqual(ringSegments(parts).map(({ key }) => key), ['fixed']);
+  });
+
+  it('is empty without costs', () => {
+    assert.deepEqual(ringSegments([]), []);
+    assert.deepEqual(ringSegments([{ key: 'gas', eur: 0 }]), []);
+  });
+
+  it('labels the parts in Dutch', () => {
+    assert.equal(partLabel('electricity'), 'Stroom');
+    assert.equal(partLabel('heat'), 'heat');
+  });
+});
+
+describe('describeDelta', () => {
+  it('tells below from above last year', () => {
+    assert.deepEqual(describeDelta(-32.7), { trend: 'below', text: '▼ 33%', label: 'onder vorig jaar' });
+    assert.deepEqual(describeDelta(12.4), { trend: 'above', text: '▲ 12%', label: 'boven vorig jaar' });
+    assert.equal(describeDelta(-0.3).trend, 'equal');
+  });
+
+  it('is absent without a comparison', () => {
+    assert.equal(describeDelta(null), null);
+    assert.equal(describeDelta(undefined), null);
   });
 });

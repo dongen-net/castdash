@@ -17,10 +17,18 @@ const room = {
   temperature: 20.9,
   setpoint: { value: 20.5, min: 5, max: 30, step: 0.5 },
   mode: { value: 'heat', options: ['auto', 'heat', 'cool', 'off'].map((id) => ({ id, title: id })) },
-  windowOpen: true,
-  comfort: { id: 'comfortable', title: 'Comfortabel' },
+  windowOpen: false,
+  comfort: { id: 'too_cold', title: 'Te koud' },
+  action: { id: 'heat', title: 'Verwarmen' },
+  ventilation: { id: 'none', title: 'Niets' },
 };
-const costs = { stale: false, eurPerHour: 0.25, todayEur: 4.6, houseW: 1769, aircoW: 472, actual: 4.6, forecast: 8.64, lastYear: 7.95 };
+const parts = [
+  { key: 'electricity', eur: 2.34 },
+  { key: 'gas', eur: 0.64 },
+  { key: 'water', eur: 0.31 },
+  { key: 'fixed', eur: 1.32 },
+];
+const costs = { stale: false, eurPerHour: 0.25, todayEur: 4.6, houseW: 1769, aircoW: 472, actual: 4.6, forecast: 8.64, lastYear: 7.95, deltaPct: -32.7, parts };
 
 async function readJson(request) {
   let body = '';
