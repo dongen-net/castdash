@@ -1,0 +1,29 @@
+#!/bin/sh
+# [apm] Automatically sync the working copy when standard config files change
+# after a merge/pull:
+#   - .tool-versions changed → asdf install (+ reshim)
+#   - apm.yml changed        → apm install
+# Install this hook by running: sh scripts/setup-hooks.sh
+
+changed() {
+  git diff-tree -r --name-only --no-commit-id ORIG_HEAD HEAD 2>/dev/null | grep -q "^$1\$"
+}
+
+# asdf first: if the pull bumped tool versions (including apm itself),
+# the apm step below must run with the new shims in place.
+if changed "\.tool-versions"; then
+  if command -v asdf >/dev/null 2>&1; then
+    echo "[apm] .tool-versions changed — running asdf install..."
+    asdf install && asdf reshim
+  else
+    echo "[apm] .tool-versions changed but asdf is not installed — skipping tool sync."
+  fi
+fi
+
+if changed "apm\.yml"; then
+  # Targets come from the 'targets:' key in apm.yml. Don't pass -t here:
+  # on recent apm versions '-t all' aborts (copilot-cowork requires --global)
+  # and combined -t lists silently drop the copilot target.
+  echo "[apm] apm.yml changed — running apm install..."
+  apm install --update
+fi
