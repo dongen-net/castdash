@@ -2,5 +2,9 @@
   "0.1.0": {
     "en": "First version.",
     "nl": "Eerste versie."
+  },
+  "0.2.0": {
+    "en": "Shows what the room is doing, and what makes up the cost of today.",
+    "nl": "Toont wat de kamer doet en waaruit de kosten van vandaag bestaan."
   }
 }

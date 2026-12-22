@@ -58,12 +58,14 @@ describe('toRoomState', () => {
       mode: { value: 'heat', options: [{ id: 'auto', title: 'Automatisch' }, { id: 'heat', title: 'Verhitten' }, { id: 'off', title: 'Uit' }] },
       windowOpen: true,
       comfort: { id: 'too_dry', title: 'Te droog' },
+      action: { id: 'heat', title: 'Verwarmen' },
+      ventilation: { id: 'none', title: 'Niets' },
     });
   });
 
   it('copes with values that are not known yet', () => {
     const state = toRoomState(votoDevice({ capabilitiesObj: { target_temperature: { value: null, min: 5, max: 30 } } }), 'Kantoor');
-    expect(state).toMatchObject({ temperature: null, setpoint: { value: null, step: 0.5 }, mode: null, windowOpen: false, comfort: null });
+    expect(state).toMatchObject({ temperature: null, setpoint: { value: null, step: 0.5 }, mode: null, windowOpen: false, comfort: null, action: null, ventilation: null });
   });
 });
 

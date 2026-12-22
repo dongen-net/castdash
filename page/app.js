@@ -1,6 +1,19 @@
 import { keepOnScreen } from './cast.js';
 import { DeniedError, HomeyClient } from './homey.js';
-import { formatDegrees, formatEuros, formatWatts, modeLabel, noticeFor, parseParams, PendingValue, stepSetpoint } from './model.js';
+import {
+  describeDelta,
+  formatDegrees,
+  formatEuros,
+  formatWatts,
+  indicatorFor,
+  modeLabel,
+  noticeFor,
+  parseParams,
+  partLabel,
+  PendingValue,
+  ringSegments,
+  stepSetpoint,
+} from './model.js';
 
 const POLL_MS = 15_000;
 /** Long enough to tap several steps, so Voto gets one new setpoint instead of a series. */
@@ -40,6 +53,49 @@ function renderModes(room) {
   for (const button of container.children) button.setAttribute('aria-pressed', String(button.dataset.mode === current));
 }
 
+function renderIndicator(room) {
+  const indicator = indicatorFor(room);
+  byId('indicator').hidden = !indicator;
+  if (!indicator) return;
+  byId('indicator').dataset.kind = indicator.kind;
+  byId('indicator-icon').setAttribute('href', `#icon-${indicator.kind}`);
+  byId('indicator-text').textContent = indicator.text;
+}
+
+function ringSegment({ key, start, length }) {
+  const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+  const attributes = { cx: 50, cy: 50, r: 44, pathLength: 100, 'stroke-dasharray': `${length} ${100 - length}`, 'stroke-dashoffset': -start };
+  for (const [name, value] of Object.entries(attributes)) circle.setAttribute(name, value);
+  circle.dataset.part = key;
+  return circle;
+}
+
+function partRow({ key, eur }) {
+  const row = document.createElement('li');
+  row.dataset.part = key;
+  row.append(...[partLabel(key), formatEuros(eur)].map((text) => {
+    const span = document.createElement('span');
+    span.textContent = text;
+    return span;
+  }));
+  return row;
+}
+
+function renderParts(costs) {
+  // An app from before 0.2.0 sends no parts; the ring then stays empty.
+  const parts = costs?.parts ?? [];
+  byId('ring').replaceChildren(...ringSegments(parts).map(ringSegment));
+  byId('parts').replaceChildren(...parts.map(partRow));
+
+  const delta = describeDelta(costs?.deltaPct);
+  byId('delta').hidden = !delta;
+  byId('delta-label').hidden = !delta;
+  if (!delta) return;
+  byId('delta').textContent = delta.text;
+  byId('delta').dataset.trend = delta.trend;
+  byId('delta-label').textContent = delta.label;
+}
+
 function render() {
   const room = state?.room ?? null;
   const costs = state?.costs ?? null;
@@ -47,7 +103,7 @@ function render() {
   byId('dashboard').dataset.connection = error ? 'lost' : state ? 'ok' : 'loading';
   if (room) byId('room-name').textContent = room.name;
   byId('comfort').textContent = room?.comfort?.title ?? '';
-  byId('window').hidden = !room?.windowOpen;
+  renderIndicator(room);
   byId('temperature').textContent = formatDegrees(room?.temperature);
 
   const value = setpoint.shown(room?.setpoint?.value ?? null);
@@ -58,6 +114,7 @@ function render() {
   renderModes(room);
 
   byId('today').textContent = formatEuros(costs?.todayEur ?? costs?.actual);
+  renderParts(costs);
   byId('forecast').textContent = formatEuros(costs?.forecast);
   byId('per-hour').textContent = formatEuros(costs?.eurPerHour);
   byId('house').textContent = formatWatts(costs?.houseW);

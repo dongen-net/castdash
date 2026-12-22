@@ -11,12 +11,12 @@ describe('homeyOrigin', () => {
 });
 
 describe('buildCastUrl', () => {
-  const url = buildCastUrl({ homey: 'https://192-168-1-10.homey.homeylocal.com', hub: 'hub&1', key: 'a_b-c' });
+  const url = buildCastUrl({ version: '1.2.0', homey: 'https://192-168-1-10.homey.homeylocal.com', hub: 'hub&1', key: 'a_b-c' });
 
-  it('keeps every parameter in the fragment, out of requests to the page host', () => {
+  it('sends the page host only the version and keeps the rest in the fragment', () => {
     const parsed = new URL(url);
     expect(parsed.origin + parsed.pathname).toBe('https://dongen-net.github.io/castdash/');
-    expect(parsed.search).toBe('');
+    expect(parsed.search).toBe('?v=1.2.0');
     expect(Object.fromEntries(new URLSearchParams(parsed.hash.slice(1)))).toEqual({
       homey: 'https://192-168-1-10.homey.homeylocal.com',
       hub: 'hub&1',

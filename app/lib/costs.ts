@@ -9,6 +9,17 @@ export interface CostsState {
   actual: number | null;
   forecast: number | null;
   lastYear: number | null;
+  /** Percentage against the same part of the day last year, corrected for the weather by Cost Monitor. */
+  deltaPct: number | null;
+  parts: { key: string; eur: number }[];
+}
+
+function toParts(value: unknown): CostsState['parts'] {
+  if (!Array.isArray(value)) return [];
+  return value.filter(isRecord).flatMap(({ key, eur }) => {
+    const amount = numberOrNull(eur);
+    return typeof key === 'string' && amount !== null ? [{ key, eur: amount }] : [];
+  });
 }
 
 /** Passes on only what the page shows: the endpoint behind it is reachable with nothing but the Hub key. */
@@ -17,7 +28,8 @@ export function toCostsState(summary: unknown): CostsState | null {
   const now = isRecord(summary['now']) ? summary['now'] : {};
   const period = isRecord(summary['period']) ? summary['period'] : {};
   // Cost Monitor answers with the month when it gets no period; those totals must never appear as today's.
-  const total = isRecord(summary['total']) && period['kind'] === 'day' ? summary['total'] : {};
+  const isDay = period['kind'] === 'day';
+  const total = isRecord(summary['total']) && isDay ? summary['total'] : {};
   return {
     stale: summary['stale'] === true,
     eurPerHour: numberOrNull(now['eurPerHour']),
@@ -27,5 +39,7 @@ export function toCostsState(summary: unknown): CostsState | null {
     actual: numberOrNull(total['actual']),
     forecast: numberOrNull(total['forecast']),
     lastYear: numberOrNull(total['lastYear']),
+    deltaPct: numberOrNull(total['deltaPct']),
+    parts: isDay ? toParts(summary['parts']) : [],
   };
 }

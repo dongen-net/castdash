@@ -9,7 +9,7 @@ DashCast laadt een webadres op de Hub. Die pagina moet via HTTPS komen en heeft 
 ## Besluit
 
 - De pagina is statisch en staat op GitHub Pages, in dezelfde openbare repo als de app.
-- De app maakt per Hub een willekeurige sleutel. De Homey, de Hub en de sleutel staan in het fragment van het adres (`#homey=...&hub=...&key=...`).
+- De app maakt per Hub een willekeurige sleutel. De Homey, de Hub en de sleutel staan in het fragment van het adres (`#homey=...&hub=...&key=...`). Alleen het versienummer van de app staat ervoor, zodat een bijgewerkte app de pagina opnieuw laadt.
 - De openbare eindpunten vereisen Hub en sleutel, en vergelijken die in constante tijd.
 
 ## Overwogen opties
