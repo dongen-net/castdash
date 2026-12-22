@@ -93,12 +93,11 @@ Een push naar `main` met wijzigingen in `page/` zet de pagina op GitHub Pages. E
 
 ## Bekende beperkingen
 
-- De pagina komt van een openbaar adres en praat met een adres in het thuisnetwerk. Chrome vraagt daar sinds versie 142 toestemming voor (Local Network Access). Of de Hub dat ook afdwingt, is nog niet gemeten; zie [0001](docs/decisions/0001-pages-met-sleutel-per-hub.md).
 - De app ziet alleen wat via Cast draait. Fotolijst, bediening van lampen en andere eigen schermen van de Hub gelden als rust.
 - Of een lopende timer of wekker in de Cast-status zichtbaar is, is nog niet gemeten.
 - Een dashboard dat iemand wegveegt, komt bij de volgende controle terug. Zet het apparaat uit om dat te voorkomen.
 - Verwijder je het apparaat terwijl het dashboard op de Hub staat, dan blijft het daar staan. Zet het apparaat eerst uit.
-- DashCast bevestigt dat het adres is ontvangen, niet dat de pagina is geladen.
+- De app ziet of de sessie op de Hub blijft bestaan, niet of de pagina goed is geladen.
 - Tijdens het laden toont DashCast het volledige adres, met de sleutel, kort onderin het scherm.
 - Zonder internet laadt de pagina niet: de Hub haalt haar op bij GitHub en het Cast-framework bij Google.
 - Alleen de gewone Nest Hub wordt gevonden, niet de Nest Hub Max.

@@ -4,6 +4,8 @@ import type { DashboardSession } from './dashboard';
 import { DASHCAST_APP_ID, DASHCAST_NAMESPACE, decide } from './dashboard';
 
 export const CHECK_INTERVAL_MS = 45_000;
+/** DashCast navigates to the page one second after the message; after this the page has started its own receiver. */
+const SETTLE_MS = 8_000;
 const MAX_BACKOFF_MS = 15 * 60_000;
 /** One missed check is common when the Hub is busy; only a run of failures is worth showing. */
 const FAILURES_BEFORE_UNREACHABLE = 3;
@@ -17,6 +19,7 @@ export interface KeeperPorts {
   loadSession(): DashboardSession | null;
   saveSession(session: DashboardSession | null): Promise<void>;
   setReachable(reachable: boolean): Promise<void>;
+  delay(ms: number): Promise<void>;
   schedule(task: () => void, delayMs: number): () => void;
   log(message: string): void;
   error(message: string, err: unknown): void;
@@ -133,9 +136,14 @@ export class DashboardKeeper {
   private async cast(connection: CastConnection, url: string): Promise<void> {
     const urlHash = hashUrl(url);
     await this.ports.saveSession({ id: null, loaded: false, urlHash });
-    const app = await connection.launch(DASHCAST_APP_ID);
+    const app = await connection.launch(DASHCAST_APP_ID, DASHCAST_NAMESPACE);
     await this.ports.saveSession({ id: app.sessionId, loaded: false, urlHash });
-    await connection.sendAndAwaitEcho(app, DASHCAST_NAMESPACE, { url, force: false, reload: false, reload_time: 0 });
+    // force makes DashCast leave for the page instead of framing it, so the page itself is the receiver (ADR 0002).
+    await connection.send(app, DASHCAST_NAMESPACE, { url, force: true, reload: false, reload_time: 0 });
+    await this.ports.delay(SETTLE_MS);
+    if (!(await connection.apps()).some(({ sessionId }) => sessionId === app.sessionId)) {
+      throw new Error('Het dashboard verdween direct na het casten');
+    }
     await this.ports.saveSession({ id: app.sessionId, loaded: true, urlHash });
     this.showing = true;
     this.ports.log('Dashboard op de Hub gezet');

@@ -15,10 +15,11 @@ export interface CastApp {
 
 export interface CastConnection {
   apps(): Promise<CastApp[]>;
-  launch(appId: string): Promise<CastApp>;
+  /** Resolves once the app listens on the namespace; a message sent earlier would be lost. */
+  launch(appId: string, namespace: string): Promise<CastApp>;
   stop(sessionId: string): Promise<void>;
-  /** Resolves once the app echoes the message back, which DashCast does after it accepted the URL. */
-  sendAndAwaitEcho(app: CastApp, namespace: string, payload: Record<string, unknown>): Promise<void>;
+  /** Resolves once the message is written to the connection; the app does not confirm it. */
+  send(app: CastApp, namespace: string, payload: Record<string, unknown>): Promise<void>;
   close(): void;
 }
 
@@ -78,16 +79,16 @@ class TlsCastConnection implements CastConnection {
     socket.on('data', (chunk: Buffer) => this.receive(chunk));
     socket.on('error', (err) => this.fail(err));
     socket.on('close', () => this.fail(new Error('De Hub verbrak de verbinding')));
-    this.send(RECEIVER, NS_CONNECTION, { type: 'CONNECT' });
+    this.write(RECEIVER, NS_CONNECTION, { type: 'CONNECT' });
   }
 
   async apps(): Promise<CastApp[]> {
     return parseApps(await this.request({ type: 'GET_STATUS' }, REPLY_TIMEOUT_MS));
   }
 
-  async launch(appId: string): Promise<CastApp> {
+  async launch(appId: string, namespace: string): Promise<CastApp> {
     const ready = (json: JsonObject): CastApp | undefined =>
-      parseApps(json).find((app) => app.appId === appId && app.transportId !== '' && app.namespaces.length > 0);
+      parseApps(json).find((app) => app.appId === appId && app.transportId !== '' && app.namespaces.includes(namespace));
     const requestId = this.nextRequestId();
     // The reply to LAUNCH can precede the moment the app has registered its namespaces; later status broadcasts carry requestId 0.
     const launched = this.wait<CastApp>(LAUNCH_TIMEOUT_MS, 'starten van de app', (message, json) => {
@@ -97,7 +98,7 @@ class TlsCastConnection implements CastConnection {
       }
       return ready(json);
     });
-    this.send(RECEIVER, NS_RECEIVER, { type: 'LAUNCH', appId, requestId });
+    this.write(RECEIVER, NS_RECEIVER, { type: 'LAUNCH', appId, requestId });
     return launched;
   }
 
@@ -105,13 +106,15 @@ class TlsCastConnection implements CastConnection {
     await this.request({ type: 'STOP', sessionId }, REPLY_TIMEOUT_MS);
   }
 
-  async sendAndAwaitEcho(app: CastApp, namespace: string, payload: JsonObject): Promise<void> {
-    const echoed = this.wait<true>(REPLY_TIMEOUT_MS, 'bevestiging van de app', (message) =>
-      message.namespace === namespace && message.sourceId === app.transportId ? true : undefined,
-    );
-    this.send(app.transportId, NS_CONNECTION, { type: 'CONNECT' });
-    this.send(app.transportId, namespace, payload);
-    await echoed;
+  send(app: CastApp, namespace: string, payload: JsonObject): Promise<void> {
+    this.write(app.transportId, NS_CONNECTION, { type: 'CONNECT' });
+    return new Promise((resolve, reject) => {
+      if (this.failure) {
+        reject(this.failure);
+        return;
+      }
+      this.write(app.transportId, namespace, payload, (err) => (err ? reject(err) : resolve()));
+    });
   }
 
   close(): void {
@@ -132,7 +135,7 @@ class TlsCastConnection implements CastConnection {
       if (json['type'] !== 'RECEIVER_STATUS') throw new Error(`De Hub weigerde ${text(payload['type'])}: ${text(json['reason'])}`);
       return json;
     });
-    this.send(RECEIVER, NS_RECEIVER, { ...payload, requestId });
+    this.write(RECEIVER, NS_RECEIVER, { ...payload, requestId });
     return reply;
   }
 
@@ -164,9 +167,9 @@ class TlsCastConnection implements CastConnection {
     });
   }
 
-  private send(destinationId: string, namespace: string, payload: JsonObject): void {
+  private write(destinationId: string, namespace: string, payload: JsonObject, done?: (err?: Error | null) => void): void {
     if (this.failure) return;
-    this.socket.write(encodeFrame({ sourceId: SENDER, destinationId, namespace, payload: JSON.stringify(payload) }));
+    this.socket.write(encodeFrame({ sourceId: SENDER, destinationId, namespace, payload: JSON.stringify(payload) }), done);
   }
 
   private receive(chunk: Buffer): void {
@@ -184,7 +187,7 @@ class TlsCastConnection implements CastConnection {
     const json = parseJson(message.payload);
     if (!json) return;
     if (message.namespace === NS_HEARTBEAT && json['type'] === 'PING') {
-      this.send(message.sourceId, NS_HEARTBEAT, { type: 'PONG' });
+      this.write(message.sourceId, NS_HEARTBEAT, { type: 'PONG' });
       return;
     }
     for (const waiter of [...this.waiters]) {

@@ -6,7 +6,7 @@ const BACKDROP_APP_ID = 'E8C28D3C';
 
 /**
  * The dashboard session this app started. `id` is null and `loaded` false between the launch request and the
- * confirmed URL, so a launch that was cut off is recognised as ours instead of as someone else's DashCast.
+ * check that the session survived loading the page, so a launch that was cut off is recognised as ours instead of as someone else's DashCast.
  */
 export interface DashboardSession {
   id: string | null;

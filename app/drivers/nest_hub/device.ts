@@ -40,6 +40,10 @@ export default class NestHubDevice extends Homey.Device {
       loadSession: () => (this.getStoreValue(STORE_SESSION) as DashboardSession | null | undefined) ?? null,
       saveSession: (session) => this.setStoreValue(STORE_SESSION, session),
       setReachable: (reachable) => this.showReachable(reachable),
+      delay: (ms) =>
+        new Promise((resolve) => {
+          this.homey.setTimeout(resolve, ms);
+        }),
       schedule: (task, delayMs) => {
         const timer = this.homey.setTimeout(task, delayMs);
         return () => this.homey.clearTimeout(timer);

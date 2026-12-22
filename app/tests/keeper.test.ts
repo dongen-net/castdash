@@ -12,9 +12,10 @@ const spotify = app('CC32E753', 'music');
 class FakeHub implements CastConnection {
   running: CastApp = backdrop;
   readonly urls: unknown[] = [];
+  readonly messages: Record<string, unknown>[] = [];
   open = 0;
   launches = 0;
-  echoes = true;
+  survivesLoading = true;
 
   apps(): Promise<CastApp[]> {
     return Promise.resolve([this.running]);
@@ -31,9 +32,10 @@ class FakeHub implements CastConnection {
     return Promise.resolve();
   }
 
-  sendAndAwaitEcho(_app: CastApp, _namespace: string, payload: Record<string, unknown>): Promise<void> {
-    if (!this.echoes) return Promise.reject(new Error('no echo'));
+  send(_app: CastApp, _namespace: string, payload: Record<string, unknown>): Promise<void> {
+    this.messages.push(payload);
     this.urls.push(payload['url']);
+    if (!this.survivesLoading) this.running = backdrop;
     return Promise.resolve();
   }
 
@@ -73,6 +75,7 @@ function setUp() {
       world.shownReachable.push(reachable);
       return Promise.resolve();
     },
+    delay: () => Promise.resolve(),
     schedule: (_task, delayMs) => {
       world.delays.push(delayMs);
       return () => undefined;
@@ -134,14 +137,30 @@ describe('DashboardKeeper', () => {
     expect(hub.urls).toEqual(['https://page/#1', 'https://page/#2']);
   });
 
-  it('recovers its own half-finished cast', async () => {
+  it('has DashCast navigate to the page instead of framing it', async () => {
     const { hub, keeper, world } = setUp();
-    hub.echoes = false;
+    await keeper.check();
+    expect(hub.messages).toEqual([{ url: world.url, force: true, reload: false, reload_time: 0 }]);
+  });
+
+  it('counts a session that ends while loading as a failure and casts again', async () => {
+    const { hub, keeper, world } = setUp();
+    hub.survivesLoading = false;
     await keeper.check();
     expect(keeper.isShowing()).toBe(false);
-    hub.echoes = true;
+    expect(world.errors).toHaveLength(1);
+    hub.survivesLoading = true;
     await keeper.check();
-    expect(hub.urls).toEqual([world.url]);
+    expect(hub.launches).toBe(2);
+    expect(keeper.isShowing()).toBe(true);
+  });
+
+  it('replaces its own dashboard when a cast was cut off halfway', async () => {
+    const { hub, keeper, world } = setUp();
+    hub.running = app(DASHCAST_APP_ID, 'cut-off');
+    world.session = { id: null, loaded: false, urlHash: 'old' };
+    await keeper.check();
+    expect(hub.running.sessionId).toBe('dash-1');
     expect(keeper.isShowing()).toBe(true);
   });
 

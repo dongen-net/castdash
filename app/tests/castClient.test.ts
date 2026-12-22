@@ -102,25 +102,33 @@ describe('Cast connection', () => {
       reply('receiver-0', NS_RECEIVER, { type: 'RECEIVER_STATUS', requestId: json['requestId'], status: { applications: [{ ...APP, namespaces: [] }] } });
       reply('receiver-0', NS_RECEIVER, { type: 'RECEIVER_STATUS', requestId: 0, status: { applications: [APP] } });
     };
-    await expect(connection.launch('APP')).resolves.toMatchObject({ sessionId: 'S1', namespaces: [NS_APP] });
+    await expect(connection.launch('APP', NS_APP)).resolves.toMatchObject({ sessionId: 'S1', namespaces: [NS_APP] });
   });
 
   it('reports why a launch is refused', async () => {
     hub.handler = (_message, json, reply) => {
       if (json['type'] === 'LAUNCH') reply('receiver-0', NS_RECEIVER, { type: 'LAUNCH_ERROR', requestId: json['requestId'], reason: 'NOT_FOUND' });
     };
-    await expect(connection.launch('APP')).rejects.toThrow('LAUNCH_ERROR NOT_FOUND');
+    await expect(connection.launch('APP', NS_APP)).rejects.toThrow('LAUNCH_ERROR NOT_FOUND');
   });
 
-  it('sends a message to the app and waits for its echo', async () => {
-    hub.handler = (message, json, reply) => {
-      if (message.namespace === NS_APP) reply('T1', NS_APP, json);
-    };
-    await connection.sendAndAwaitEcho({ ...APP, namespaces: [NS_APP] }, NS_APP, { url: 'x' });
+  it('connects to the app and sends it a message', async () => {
+    const arrived = new Promise<void>((resolve) => {
+      hub.handler = (message) => {
+        if (message.namespace === NS_APP) resolve();
+      };
+    });
+    await connection.send({ ...APP, namespaces: [NS_APP] }, NS_APP, { url: 'x' });
+    await arrived;
     expect(hub.received.slice(-2)).toEqual([
       { to: 'T1', json: { type: 'CONNECT' } },
       { to: 'T1', json: { url: 'x' } },
     ]);
+  });
+
+  it('refuses to send over a closed connection', async () => {
+    connection.close();
+    await expect(connection.send({ ...APP, namespaces: [NS_APP] }, NS_APP, {})).rejects.toThrow('gesloten');
   });
 
   it('answers a heartbeat', async () => {
