@@ -1,0 +1,700 @@
+lockfile_version: '1'
+apm_version: 0.31.0
+dependencies:
+- repo_url: dongen-net/agent-standards
+  name: agent-standards
+  host: github.com
+  resolved_commit: e739eec7b7f1d177ed6ca3c41ae726a9ee591dba
+  resolved_ref: v2.29.3
+  version: 2.5.0
+  package_type: apm_package
+  deployed_files:
+  - .agents/skills/blogger
+  - .agents/skills/blogger/SKILL.md
+  - .agents/skills/code-cleanup
+  - .agents/skills/code-cleanup/SKILL.md
+  - .agents/skills/create-issue
+  - .agents/skills/create-issue/SKILL.md
+  - .agents/skills/homey-release
+  - .agents/skills/homey-release/SKILL.md
+  - .agents/skills/init-repo
+  - .agents/skills/init-repo/SKILL.md
+  - .agents/skills/promote
+  - .agents/skills/promote/SKILL.md
+  - .agents/skills/regenerate-agents
+  - .agents/skills/regenerate-agents/SKILL.md
+  - .agents/skills/requirements-engineer
+  - .agents/skills/requirements-engineer/SKILL.md
+  - .agents/skills/watch-forum
+  - .agents/skills/watch-forum/SKILL.md
+  - .claude/rules/agent-workflow.md
+  - .claude/rules/code-principles.md
+  - .claude/rules/code-standards.md
+  - .claude/rules/esp32-platformio.md
+  - .claude/rules/git-workflow.md
+  - .claude/rules/homey-apps.md
+  - .claude/rules/infrastructure-docs.md
+  - .claude/rules/java-conventions.md
+  - .claude/rules/java-ddd.md
+  - .claude/rules/java-tooling.md
+  - .claude/rules/kubernetes-conventions.md
+  - .claude/rules/tdd-workflow.md
+  - .claude/rules/typescript-conventions.md
+  - .claude/rules/typescript-tooling.md
+  - .claude/skills/blogger
+  - .claude/skills/blogger/SKILL.md
+  - .claude/skills/code-cleanup
+  - .claude/skills/code-cleanup/SKILL.md
+  - .claude/skills/create-issue
+  - .claude/skills/create-issue/SKILL.md
+  - .claude/skills/homey-release
+  - .claude/skills/homey-release/SKILL.md
+  - .claude/skills/init-repo
+  - .claude/skills/init-repo/SKILL.md
+  - .claude/skills/promote
+  - .claude/skills/promote/SKILL.md
+  - .claude/skills/regenerate-agents
+  - .claude/skills/regenerate-agents/SKILL.md
+  - .claude/skills/requirements-engineer
+  - .claude/skills/requirements-engineer/SKILL.md
+  - .claude/skills/watch-forum
+  - .claude/skills/watch-forum/SKILL.md
+  - .github/instructions/agent-workflow.instructions.md
+  - .github/instructions/code-principles.instructions.md
+  - .github/instructions/code-standards.instructions.md
+  - .github/instructions/esp32-platformio.instructions.md
+  - .github/instructions/git-workflow.instructions.md
+  - .github/instructions/homey-apps.instructions.md
+  - .github/instructions/infrastructure-docs.instructions.md
+  - .github/instructions/java-conventions.instructions.md
+  - .github/instructions/java-ddd.instructions.md
+  - .github/instructions/java-tooling.instructions.md
+  - .github/instructions/kubernetes-conventions.instructions.md
+  - .github/instructions/tdd-workflow.instructions.md
+  - .github/instructions/typescript-conventions.instructions.md
+  - .github/instructions/typescript-tooling.instructions.md
+  deployed_file_hashes:
+    .agents/skills/blogger/SKILL.md: sha256:d80517b70a34fce3aed167fa094f308090654fa5a33c29417ba5e79383469bee
+    .agents/skills/code-cleanup/SKILL.md: sha256:a99755988144682ff14ec98fa07fae60cc34cfaf0c62a33c7cf1edee471b1e30
+    .agents/skills/create-issue/SKILL.md: sha256:0c48a6f57052d39a5af618632fedee4c51b842d67003d0c111eaf4464f8299bc
+    .agents/skills/homey-release/SKILL.md: sha256:bff2c5ae8febf90322abaa9388a15f7d7ecbce8baab6c8ad568c77bf189e82d0
+    .agents/skills/init-repo/SKILL.md: sha256:6c89393089018ec70a538eef840a53eaee62c034e8016b20b78f1539137bc8bd
+    .agents/skills/promote/SKILL.md: sha256:4969e397eb98a45322011bf60da5cf3b8e0a0791f2007684b5d53b9f9cd2a683
+    .agents/skills/regenerate-agents/SKILL.md: sha256:02fbf1761492639fabc1b364aaf74c5d3a5692bb21fec8d1d11812812427a5e4
+    .agents/skills/requirements-engineer/SKILL.md: sha256:a97cf1582acb6579dbee064202cebb6e64b24fef3a6de101428cd6230b4f7941
+    .agents/skills/watch-forum/SKILL.md: sha256:edb732b062f5ee6c91f272cb1538ac13a7de97541bb6526e0f291e90c84502de
+    .claude/rules/agent-workflow.md: sha256:bad8e9632645b24dd462764c45c8bb5bc75c431755c782ae3fb258d5e356481e
+    .claude/rules/code-principles.md: sha256:45480b135d4f2c05d1f5b1e5b7b9d93f78692d14a6b8a7191c5b66506eb112d4
+    .claude/rules/code-standards.md: sha256:f69cb66f7e69d64a619dc07edf329990610911218fe482ff526aefc80c8ef751
+    .claude/rules/esp32-platformio.md: sha256:187c7b896acc6d1162b56b09ffba95ce846872bfe05d30a9d167f5288058a5ba
+    .claude/rules/git-workflow.md: sha256:625e9a5241302775d4d500b6b3398c1817c30b1c7b004fad6da8d7886e05f717
+    .claude/rules/homey-apps.md: sha256:bf244eeb6720e12de191782df8fc537d34d10ad9038c23810992415c684bcc0f
+    .claude/rules/infrastructure-docs.md: sha256:5cef1ad41c840ea766cb3087e7c3d70df35527b408288e454a61e734660ec905
+    .claude/rules/java-conventions.md: sha256:b885bf9170df95c5a10a8ab9fad8b7d0d8a1f71a940db02e186a71308c675609
+    .claude/rules/java-ddd.md: sha256:3ed71d5c9cc17aa5735e67fdb0902b8c29f17029bbd9969b5a53c6f30c451749
+    .claude/rules/java-tooling.md: sha256:8221a749309c67a4e0a1595c09c1a9d6cdffda3795594a4081b03df037bc4ca4
+    .claude/rules/kubernetes-conventions.md: sha256:0a4d13d71d5c795f5daf90175cb25bbb656394675548304398f5b5d78e7463b7
+    .claude/rules/tdd-workflow.md: sha256:36f1c8d943c9f5537344d4250c042b7ab4953f209c4920460ec5f4c6b9959a5a
+    .claude/rules/typescript-conventions.md: sha256:81d0e3ca4238ffa6cf6249c30d8af8011c59eceee3d6f1205f47e777f13b6728
+    .claude/rules/typescript-tooling.md: sha256:46c07ac0ad22baf7e5dcd641398e972ae8bc1815f11dff8e6ba7a3c585e66c2d
+    .claude/skills/blogger/SKILL.md: sha256:d80517b70a34fce3aed167fa094f308090654fa5a33c29417ba5e79383469bee
+    .claude/skills/code-cleanup/SKILL.md: sha256:a99755988144682ff14ec98fa07fae60cc34cfaf0c62a33c7cf1edee471b1e30
+    .claude/skills/create-issue/SKILL.md: sha256:0c48a6f57052d39a5af618632fedee4c51b842d67003d0c111eaf4464f8299bc
+    .claude/skills/homey-release/SKILL.md: sha256:bff2c5ae8febf90322abaa9388a15f7d7ecbce8baab6c8ad568c77bf189e82d0
+    .claude/skills/init-repo/SKILL.md: sha256:6c89393089018ec70a538eef840a53eaee62c034e8016b20b78f1539137bc8bd
+    .claude/skills/promote/SKILL.md: sha256:4969e397eb98a45322011bf60da5cf3b8e0a0791f2007684b5d53b9f9cd2a683
+    .claude/skills/regenerate-agents/SKILL.md: sha256:02fbf1761492639fabc1b364aaf74c5d3a5692bb21fec8d1d11812812427a5e4
+    .claude/skills/requirements-engineer/SKILL.md: sha256:a97cf1582acb6579dbee064202cebb6e64b24fef3a6de101428cd6230b4f7941
+    .claude/skills/watch-forum/SKILL.md: sha256:edb732b062f5ee6c91f272cb1538ac13a7de97541bb6526e0f291e90c84502de
+    .github/instructions/agent-workflow.instructions.md: sha256:a42948327003bd3548fb3fe9f852a194d4ca4e3a9136e6cde9dde82cadb06959
+    .github/instructions/code-principles.instructions.md: sha256:ef3bfffb4ef31d8608a0109f39fa8792a73476b3bb501c390e0770a45e3643d8
+    .github/instructions/code-standards.instructions.md: sha256:ee9740894d6c5522e021aedef2e3e3fd67d157d590cbc5b906b178f76a6df2ec
+    .github/instructions/esp32-platformio.instructions.md: sha256:7023bacdff0c0761f64aee40c03645ff9c5d0646ce1198b66251957651aca3fc
+    .github/instructions/git-workflow.instructions.md: sha256:4530614661c802fc8c4e5a95606c2f319eee3125aaf959cfdeb7cb6bd42599c9
+    .github/instructions/homey-apps.instructions.md: sha256:cfd76c4867f400eed463c1347a6a57b900079f599ad8ea6feedb28fd8bd43c0c
+    .github/instructions/infrastructure-docs.instructions.md: sha256:6195e969da04a28834a720b3a4b2d202ae697220f2a1132c92108d166664463c
+    .github/instructions/java-conventions.instructions.md: sha256:64c9f91362c597902a47c45092e1153bf3d4b61239dc176e77d7981d8207487e
+    .github/instructions/java-ddd.instructions.md: sha256:c5daaa329f3c470f3034478fba49a8dbd274f9f8f865fe9e1f1c358521ff86a6
+    .github/instructions/java-tooling.instructions.md: sha256:7ccd77409bb240aea6f7ac9259abd87383e2cca35f142c5699ae28164330f652
+    .github/instructions/kubernetes-conventions.instructions.md: sha256:b294510aa51657da121082f81b4b15e163d45f00591d88e9b7063f39945c8d43
+    .github/instructions/tdd-workflow.instructions.md: sha256:cd67803a26079ef078cf15320764e393da269138e021e8c5302c488e0d5b03fb
+    .github/instructions/typescript-conventions.instructions.md: sha256:11dca69dfa91ce2f6ea7f5b09f6202ce4d7c99aa79666c0f7064db2218f2b101
+    .github/instructions/typescript-tooling.instructions.md: sha256:c991fb7109d54aeb48282450918e4401da12d0d3d67ce513cde1e45b69a50212
+  content_hash: sha256:7391a2b2b8e21f3ec543b46105adb170b949a74441d34653bd6bf132ffcb34f5
+deployments:
+- kind: project-relative
+  target: claude
+  value: .claude/rules/agent-workflow.md
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: sha256:bad8e9632645b24dd462764c45c8bb5bc75c431755c782ae3fb258d5e356481e
+- kind: project-relative
+  target: claude
+  value: .claude/rules/code-principles.md
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: sha256:45480b135d4f2c05d1f5b1e5b7b9d93f78692d14a6b8a7191c5b66506eb112d4
+- kind: project-relative
+  target: claude
+  value: .claude/rules/code-standards.md
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: sha256:f69cb66f7e69d64a619dc07edf329990610911218fe482ff526aefc80c8ef751
+- kind: project-relative
+  target: claude
+  value: .claude/rules/esp32-platformio.md
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: sha256:187c7b896acc6d1162b56b09ffba95ce846872bfe05d30a9d167f5288058a5ba
+- kind: project-relative
+  target: claude
+  value: .claude/rules/git-workflow.md
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: sha256:625e9a5241302775d4d500b6b3398c1817c30b1c7b004fad6da8d7886e05f717
+- kind: project-relative
+  target: claude
+  value: .claude/rules/homey-apps.md
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: sha256:bf244eeb6720e12de191782df8fc537d34d10ad9038c23810992415c684bcc0f
+- kind: project-relative
+  target: claude
+  value: .claude/rules/infrastructure-docs.md
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: sha256:5cef1ad41c840ea766cb3087e7c3d70df35527b408288e454a61e734660ec905
+- kind: project-relative
+  target: claude
+  value: .claude/rules/java-conventions.md
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: sha256:b885bf9170df95c5a10a8ab9fad8b7d0d8a1f71a940db02e186a71308c675609
+- kind: project-relative
+  target: claude
+  value: .claude/rules/java-ddd.md
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: sha256:3ed71d5c9cc17aa5735e67fdb0902b8c29f17029bbd9969b5a53c6f30c451749
+- kind: project-relative
+  target: claude
+  value: .claude/rules/java-tooling.md
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: sha256:8221a749309c67a4e0a1595c09c1a9d6cdffda3795594a4081b03df037bc4ca4
+- kind: project-relative
+  target: claude
+  value: .claude/rules/kubernetes-conventions.md
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: sha256:0a4d13d71d5c795f5daf90175cb25bbb656394675548304398f5b5d78e7463b7
+- kind: project-relative
+  target: claude
+  value: .claude/rules/tdd-workflow.md
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: sha256:36f1c8d943c9f5537344d4250c042b7ab4953f209c4920460ec5f4c6b9959a5a
+- kind: project-relative
+  target: claude
+  value: .claude/rules/typescript-conventions.md
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: sha256:81d0e3ca4238ffa6cf6249c30d8af8011c59eceee3d6f1205f47e777f13b6728
+- kind: project-relative
+  target: claude
+  value: .claude/rules/typescript-tooling.md
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: sha256:46c07ac0ad22baf7e5dcd641398e972ae8bc1815f11dff8e6ba7a3c585e66c2d
+- kind: project-relative
+  target: claude
+  value: .claude/skills/blogger
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/blogger/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: sha256:d80517b70a34fce3aed167fa094f308090654fa5a33c29417ba5e79383469bee
+- kind: project-relative
+  target: claude
+  value: .claude/skills/code-cleanup
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/code-cleanup/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: sha256:a99755988144682ff14ec98fa07fae60cc34cfaf0c62a33c7cf1edee471b1e30
+- kind: project-relative
+  target: claude
+  value: .claude/skills/create-issue
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/create-issue/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: sha256:0c48a6f57052d39a5af618632fedee4c51b842d67003d0c111eaf4464f8299bc
+- kind: project-relative
+  target: claude
+  value: .claude/skills/homey-release
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/homey-release/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: sha256:bff2c5ae8febf90322abaa9388a15f7d7ecbce8baab6c8ad568c77bf189e82d0
+- kind: project-relative
+  target: claude
+  value: .claude/skills/init-repo
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/init-repo/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: sha256:6c89393089018ec70a538eef840a53eaee62c034e8016b20b78f1539137bc8bd
+- kind: project-relative
+  target: claude
+  value: .claude/skills/promote
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/promote/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: sha256:4969e397eb98a45322011bf60da5cf3b8e0a0791f2007684b5d53b9f9cd2a683
+- kind: project-relative
+  target: claude
+  value: .claude/skills/regenerate-agents
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/regenerate-agents/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: sha256:02fbf1761492639fabc1b364aaf74c5d3a5692bb21fec8d1d11812812427a5e4
+- kind: project-relative
+  target: claude
+  value: .claude/skills/requirements-engineer
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/requirements-engineer/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: sha256:a97cf1582acb6579dbee064202cebb6e64b24fef3a6de101428cd6230b4f7941
+- kind: project-relative
+  target: claude
+  value: .claude/skills/watch-forum
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/watch-forum/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: sha256:edb732b062f5ee6c91f272cb1538ac13a7de97541bb6526e0f291e90c84502de
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/blogger
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/blogger/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: sha256:d80517b70a34fce3aed167fa094f308090654fa5a33c29417ba5e79383469bee
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/code-cleanup
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/code-cleanup/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: sha256:a99755988144682ff14ec98fa07fae60cc34cfaf0c62a33c7cf1edee471b1e30
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/create-issue
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/create-issue/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: sha256:0c48a6f57052d39a5af618632fedee4c51b842d67003d0c111eaf4464f8299bc
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/homey-release
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/homey-release/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: sha256:bff2c5ae8febf90322abaa9388a15f7d7ecbce8baab6c8ad568c77bf189e82d0
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/init-repo
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/init-repo/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: sha256:6c89393089018ec70a538eef840a53eaee62c034e8016b20b78f1539137bc8bd
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/promote
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/promote/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: sha256:4969e397eb98a45322011bf60da5cf3b8e0a0791f2007684b5d53b9f9cd2a683
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/regenerate-agents
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/regenerate-agents/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: sha256:02fbf1761492639fabc1b364aaf74c5d3a5692bb21fec8d1d11812812427a5e4
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/requirements-engineer
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/requirements-engineer/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: sha256:a97cf1582acb6579dbee064202cebb6e64b24fef3a6de101428cd6230b4f7941
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/watch-forum
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/watch-forum/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: sha256:edb732b062f5ee6c91f272cb1538ac13a7de97541bb6526e0f291e90c84502de
+- kind: project-relative
+  target: copilot
+  value: .github/instructions/agent-workflow.instructions.md
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: sha256:a42948327003bd3548fb3fe9f852a194d4ca4e3a9136e6cde9dde82cadb06959
+- kind: project-relative
+  target: copilot
+  value: .github/instructions/code-principles.instructions.md
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: sha256:ef3bfffb4ef31d8608a0109f39fa8792a73476b3bb501c390e0770a45e3643d8
+- kind: project-relative
+  target: copilot
+  value: .github/instructions/code-standards.instructions.md
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: sha256:ee9740894d6c5522e021aedef2e3e3fd67d157d590cbc5b906b178f76a6df2ec
+- kind: project-relative
+  target: copilot
+  value: .github/instructions/esp32-platformio.instructions.md
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: sha256:7023bacdff0c0761f64aee40c03645ff9c5d0646ce1198b66251957651aca3fc
+- kind: project-relative
+  target: copilot
+  value: .github/instructions/git-workflow.instructions.md
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: sha256:4530614661c802fc8c4e5a95606c2f319eee3125aaf959cfdeb7cb6bd42599c9
+- kind: project-relative
+  target: copilot
+  value: .github/instructions/homey-apps.instructions.md
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: sha256:cfd76c4867f400eed463c1347a6a57b900079f599ad8ea6feedb28fd8bd43c0c
+- kind: project-relative
+  target: copilot
+  value: .github/instructions/infrastructure-docs.instructions.md
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: sha256:6195e969da04a28834a720b3a4b2d202ae697220f2a1132c92108d166664463c
+- kind: project-relative
+  target: copilot
+  value: .github/instructions/java-conventions.instructions.md
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: sha256:64c9f91362c597902a47c45092e1153bf3d4b61239dc176e77d7981d8207487e
+- kind: project-relative
+  target: copilot
+  value: .github/instructions/java-ddd.instructions.md
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: sha256:c5daaa329f3c470f3034478fba49a8dbd274f9f8f865fe9e1f1c358521ff86a6
+- kind: project-relative
+  target: copilot
+  value: .github/instructions/java-tooling.instructions.md
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: sha256:7ccd77409bb240aea6f7ac9259abd87383e2cca35f142c5699ae28164330f652
+- kind: project-relative
+  target: copilot
+  value: .github/instructions/kubernetes-conventions.instructions.md
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: sha256:b294510aa51657da121082f81b4b15e163d45f00591d88e9b7063f39945c8d43
+- kind: project-relative
+  target: copilot
+  value: .github/instructions/tdd-workflow.instructions.md
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: sha256:cd67803a26079ef078cf15320764e393da269138e021e8c5302c488e0d5b03fb
+- kind: project-relative
+  target: copilot
+  value: .github/instructions/typescript-conventions.instructions.md
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: sha256:11dca69dfa91ce2f6ea7f5b09f6202ce4d7c99aa79666c0f7064db2218f2b101
+- kind: project-relative
+  target: copilot
+  value: .github/instructions/typescript-tooling.instructions.md
+  runtime: null
+  scope: project
+  owners:
+  - dongen-net/agent-standards
+  active_owner: dongen-net/agent-standards
+  content_hash: sha256:c991fb7109d54aeb48282450918e4401da12d0d3d67ce513cde1e45b69a50212

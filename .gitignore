@@ -1,0 +1,10 @@
+apm_modules/
+.worktrees/
+.DS_Store
+
+# Installed by `apm install` from a private package; this repository is public.
+.claude/rules/
+.claude/skills/
+.github/instructions/
+.github/skills/
+.agents/

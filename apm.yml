@@ -1,0 +1,8 @@
+name: castdash
+version: 1.0.0
+dependencies:
+  apm:
+    - dongen-net/agent-standards#v2.29.3
+targets:
+  - claude
+  - copilot
