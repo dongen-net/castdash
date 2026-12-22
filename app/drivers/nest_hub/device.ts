@@ -25,9 +25,7 @@ export default class NestHubDevice extends Homey.Device {
   private keeper!: DashboardKeeper;
 
   async onInit(): Promise<void> {
-    if (typeof this.hubKey() !== 'string' || this.hubKey() === '') await this.setSettings({ [SETTING_KEY]: createHubKey() });
-    if (typeof this.getCapabilityValue('onoff') !== 'boolean') await this.setCapabilityValue('onoff', false);
-
+    // Created before the first await, because discovery events can arrive while onInit is still running.
     this.keeper = new DashboardKeeper({
       connect: connectToCastDevice,
       // The SDK types `driver` as the base class; this device exists only under NestHubDriver.
@@ -54,6 +52,9 @@ export default class NestHubDevice extends Homey.Device {
       this.checkSoon(AFTER_STORED_MS);
       return Promise.resolve();
     });
+
+    if (typeof this.hubKey() !== 'string' || this.hubKey() === '') await this.setSettings({ [SETTING_KEY]: createHubKey() });
+    if (typeof this.getCapabilityValue('onoff') !== 'boolean') await this.setCapabilityValue('onoff', false);
     this.checkSoon(0);
   }
 
