@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
+  costsNoticeFor,
+  isEvening,
+  roomNoticeFor,
   describeDelta,
   formatDegrees,
   formatEuros,
@@ -110,24 +113,39 @@ describe('formatting', () => {
   });
 });
 
-describe('noticeFor', () => {
+describe('notices', () => {
   const room = { available: true };
   const costs = { stale: false };
 
-  it('is silent when everything is current', () => {
-    assert.equal(noticeFor({ error: null, state: { linked: true, room, costs } }), null);
-    assert.equal(noticeFor({ error: null, state: null }), null);
+  it('are absent when everything is current or still loading', () => {
+    assert.equal(noticeFor(null), null);
+    for (const state of [null, { linked: true, room, costs }]) {
+      assert.equal(roomNoticeFor(state), null);
+      assert.equal(costsNoticeFor(state), null);
+    }
   });
 
-  it('names the most important problem', () => {
-    const notice = (state, error = null) => noticeFor({ error, state });
-    assert.match(notice({ linked: true, room, costs }, 'lost'), /Geen verbinding/);
-    assert.match(notice(null, 'denied'), /sleutel/);
-    assert.match(notice({ linked: false, room: null, costs }), /Kies/);
-    assert.match(notice({ linked: true, room: null, costs }), /niet te lezen/);
-    assert.match(notice({ linked: true, room: { available: false }, costs }), /niet bereikbaar/);
-    assert.match(notice({ linked: true, room, costs: null }), /Kostenmonitor/);
-    assert.match(notice({ linked: true, room, costs: { stale: true } }), /niet actueel/);
+  it('cover the dashboard only without access or connection', () => {
+    assert.match(noticeFor('lost'), /Geen verbinding/);
+    assert.match(noticeFor('denied'), /sleutel/);
+  });
+
+  it('name the problem with the Voto', () => {
+    assert.match(roomNoticeFor({ linked: false, room: null, costs }), /Kies/);
+    assert.match(roomNoticeFor({ linked: true, room: null, costs }), /niet te lezen/);
+    assert.match(roomNoticeFor({ linked: true, room: { available: false }, costs }), /niet bereikbaar/);
+  });
+
+  it('name the problem with the costs', () => {
+    assert.equal(costsNoticeFor({ linked: true, room, costs: null }), 'Niet bereikbaar');
+    assert.equal(costsNoticeFor({ linked: true, room, costs: { stale: true } }), 'Niet actueel');
+  });
+});
+
+describe('isEvening', () => {
+  it('runs from 21:00 to 7:00', () => {
+    const at = (hour, minute) => isEvening(new Date(2026, 0, 1, hour, minute));
+    assert.deepEqual([at(20, 59), at(21, 0), at(0, 0), at(6, 59), at(7, 0)], [false, true, true, true, false]);
   });
 });
 
@@ -143,14 +161,17 @@ describe('indicatorFor', () => {
 
   it('puts the reason that nothing happens first', () => {
     const advice = { id: 'cool', title: 'Raam open om te koelen' };
-    assert.equal(indicatorFor({ ...room, windowOpen: true, on: false, ventilation: advice }).kind, 'window');
-    assert.equal(indicatorFor({ ...room, on: false, ventilation: advice }).kind, 'off');
+    assert.equal(indicatorFor({ ...room, windowOpen: true, ventilation: advice }).kind, 'window');
     assert.deepEqual(indicatorFor({ ...room, ventilation: advice }), { kind: 'ventilate', text: 'Raam open om te koelen' });
   });
 
   it('follows a switch that Homey has not confirmed yet', () => {
-    assert.equal(indicatorFor(room, false).kind, 'off');
+    assert.equal(indicatorFor(room, false), null);
     assert.equal(indicatorFor({ ...room, on: false }, true).kind, 'heat');
+  });
+
+  it('stays away when the thermostat is off, because the switch already says so', () => {
+    assert.equal(indicatorFor({ ...room, on: false, windowOpen: true }), null);
   });
 
   it('stays away without data and copes with an unknown action', () => {

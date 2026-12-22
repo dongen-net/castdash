@@ -59,29 +59,31 @@ section {
   padding: 24px 28px;
 }
 
-section header { align-items: center; display: flex; gap: 20px; min-height: 40px; }
+section header { align-items: center; display: flex; gap: 20px; justify-content: space-between; min-height: 60px; }
 
-h1 { font-size: 32px; font-weight: 500; }
+h1 { font-size: 32px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-.comfort { color: var(--muted); font-size: 26px; }
+.comfort { color: var(--muted); font-size: 30px; line-height: 1.2; margin-top: 10px; min-height: 36px; }
 
 .icons { display: none; }
 
-.reading { margin: auto 0; text-align: center; }
+/* The fixed height keeps the temperature in place when the indicator comes and goes. */
+.reading { margin: auto 0; min-height: 244px; text-align: center; }
 
 .indicator {
   align-items: center;
   color: var(--muted);
   display: inline-flex;
-  font-size: 30px;
+  font-size: 32px;
   gap: 12px;
-  min-height: 40px;
+  margin-top: 14px;
+  min-height: 42px;
 }
-.indicator svg { fill: none; height: 38px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; width: 38px; }
+.indicator svg { fill: none; flex: none; height: 38px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; width: 38px; }
 .indicator[data-kind="heat"] { color: var(--heat); }
 .indicator[data-kind="cool"] { color: var(--cool); }
 .indicator[data-kind="dehumidify"], .indicator[data-kind="ventilate"] { color: var(--accent); }
-.indicator[data-kind="window"] { color: var(--warning); }
+.indicator[data-kind="window"], .indicator[data-kind="warning"] { color: var(--warning); }
 
 .temperature { font-size: 132px; font-weight: 300; line-height: 1; }
 .temperature small { color: var(--muted); font-size: 44px; margin-left: 8px; vertical-align: 64px; }
@@ -132,32 +134,34 @@ button:disabled { opacity: 0.35; }
   transition-duration: 0s;
 }
 
-.power { align-items: center; display: flex; font-size: 30px; font-weight: 500; gap: 16px; height: 76px; margin-top: 28px; padding: 0 24px; }
-.power svg { fill: none; height: 36px; stroke: currentColor; stroke-linecap: round; stroke-width: 2.4; width: 36px; }
-.power .switch { background: #46545a; border-radius: 22px; height: 44px; margin-left: auto; padding: 5px; transition: background 160ms; width: 80px; }
+.power { align-items: center; background: none; display: flex; flex: none; font-size: 28px; font-weight: 500; gap: 14px; height: 60px; margin-right: -12px; padding: 0 12px; }
+.power .switch { background: #46545a; border-radius: 22px; height: 44px; padding: 5px; transition: background 160ms; width: 80px; }
 .power .switch::before { background: #fff; border-radius: 50%; box-shadow: 0 2px 5px rgb(0 0 0 / 0.45); content: ""; display: block; height: 34px; transition: transform 160ms; width: 34px; }
 .power[aria-checked="false"] { color: var(--muted); }
-.power[aria-checked="true"] svg { color: var(--good); }
 .power[aria-checked="true"] .switch { background: #1fa65c; }
 .power[aria-checked="true"] .switch::before { transform: translateX(36px); }
 
-.costs { padding: 20px 24px; }
-.costs header { color: var(--muted); font-size: 26px; justify-content: space-between; min-height: 32px; }
-h2 { font-size: inherit; font-weight: 400; }
+.room.off .setpoint { opacity: 0.35; }
+.room.off .setpoint button { filter: grayscale(1); opacity: 1; }
 
-.ring { margin: 6px auto; position: relative; width: 218px; }
+.costs { padding: 20px 24px; }
+h2 { color: var(--muted); font-size: 26px; font-weight: 400; }
+h2.warning { color: var(--warning); font-weight: 500; }
+#clock { font-size: 52px; font-weight: 500; line-height: 1; }
+
+.ring { margin: 8px auto 10px; position: relative; width: 244px; }
 .ring svg { display: block; transform: rotate(-90deg); }
-.ring circle { fill: none; stroke-width: 10; }
+.ring circle { fill: none; stroke-width: 8; }
 .ring .track { stroke: var(--control); }
 .ring p { align-items: center; display: flex; flex-direction: column; inset: 0; justify-content: center; position: absolute; }
-.ring strong { font-size: 42px; font-weight: 500; line-height: 1.1; }
-.ring small { color: var(--muted); font-size: 17px; }
-.delta { color: var(--muted); font-size: 28px; font-weight: 600; line-height: 1.15; }
+.ring strong { font-size: 42px; font-weight: 500; line-height: 1.05; }
+.ring small { color: var(--muted); font-size: 20px; line-height: 1.2; }
+.delta { color: var(--muted); font-size: 32px; font-weight: 600; line-height: 1.15; margin-top: 6px; }
 .delta[data-trend="below"] { color: var(--good); }
 .delta[data-trend="above"] { color: var(--bad); }
 
-.parts { column-gap: 20px; display: grid; grid-template-columns: 1fr 1fr; list-style: none; padding: 0; row-gap: 2px; }
-.parts li { align-items: center; display: flex; font-size: 20px; gap: 8px; }
+.parts { column-gap: 18px; display: grid; grid-template-columns: 1fr 1fr; list-style: none; padding: 0; row-gap: 4px; }
+.parts li { align-items: center; display: flex; font-size: 22px; gap: 7px; white-space: nowrap; }
 .parts li::before { background: currentColor; border-radius: 50%; content: ""; height: 12px; width: 12px; }
 .parts span { color: var(--text); }
 .parts span:last-child { margin-left: auto; }
@@ -166,13 +170,16 @@ h2 { font-size: inherit; font-weight: 400; }
 [data-part="water"] { color: var(--water); stroke: var(--water); }
 [data-part="fixed"] { color: var(--fixed); stroke: var(--fixed); }
 
-.costs dl { border-top: 1px solid var(--control); display: flex; flex: 1; flex-direction: column; justify-content: space-between; margin-top: 10px; padding-top: 8px; }
+.costs dl { border-top: 1px solid var(--control); display: flex; flex: 1; flex-direction: column; justify-content: space-evenly; margin-top: 12px; padding-top: 4px; }
 .costs dl div { align-items: baseline; display: flex; justify-content: space-between; }
-.costs dt { color: var(--muted); font-size: 22px; }
-.costs dd { font-size: 26px; }
+.costs dt { color: var(--muted); font-size: 24px; }
+.costs dd { font-size: 32px; font-weight: 500; }
 .costs.stale .ring,
 .costs.stale .parts,
 .costs.stale dd { opacity: 0.45; }
+
+main[data-evening="true"] { filter: brightness(0.72) saturate(0.75); }
+main[data-evening="true"] .setpoint button { filter: brightness(0.75) saturate(0.65); }
 
 main[data-connection="lost"] section { opacity: 0.4; }
 

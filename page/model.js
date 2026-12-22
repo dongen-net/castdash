@@ -89,11 +89,10 @@ export const formatWatts = format(watts, ' W');
 
 const ACTION_LABELS = { heat: 'Verwarmen', cool: 'Koelen', dehumidify: 'Ontvochtigen', idle: 'In rust' };
 
-/** One indicator, most important first: an open window or a switched off thermostat explains why nothing happens. */
+/** One indicator, most important first: an open window explains why nothing happens. Off is already on the switch. */
 export function indicatorFor(room, on = room?.on) {
-  if (!room) return null;
+  if (!room || on === false) return null;
   if (room.windowOpen) return { kind: 'window', text: 'Raam open' };
-  if (on === false) return { kind: 'off', text: 'Uit' };
   if (room.ventilation && room.ventilation.id !== 'none') return { kind: 'ventilate', text: room.ventilation.title };
   if (!room.action) return null;
   const { id, title } = room.action;
@@ -132,14 +131,32 @@ export function describeDelta(deltaPct) {
     : { trend: 'above', text: `▲ ${rounded}%`, label: 'boven vorig jaar' };
 }
 
-export function noticeFor({ error, state }) {
+/** Covers the whole dashboard, so only for problems that make everything on it unreliable. */
+export function noticeFor(error) {
   if (error === 'denied') return 'Geen toegang: de sleutel van deze Hub klopt niet';
   if (error === 'lost') return 'Geen verbinding met Homey';
+  return null;
+}
+
+export function roomNoticeFor(state) {
   if (!state) return null;
   if (!state.linked) return 'Kies in de CastDash-instellingen een Voto voor deze Hub';
   if (!state.room) return 'Voto is niet te lezen';
   if (!state.room.available) return 'Voto is niet bereikbaar';
-  if (!state.costs) return 'Kostenmonitor is niet bereikbaar';
-  if (state.costs.stale) return 'Kosten zijn niet actueel';
   return null;
+}
+
+export function costsNoticeFor(state) {
+  if (!state) return null;
+  if (!state.costs) return 'Niet bereikbaar';
+  if (state.costs.stale) return 'Niet actueel';
+  return null;
+}
+
+const EVENING_FROM_HOUR = 21;
+const EVENING_UNTIL_HOUR = 7;
+
+export function isEvening(date) {
+  const hour = date.getHours();
+  return hour >= EVENING_FROM_HOUR || hour < EVENING_UNTIL_HOUR;
 }

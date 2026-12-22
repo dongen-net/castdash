@@ -4,10 +4,11 @@ Houdt een touch-dashboard op een Google Nest Hub. Links bedien je de kamer via [
 
 ## Wat er op het scherm staat
 
-- **Indicator onder de temperatuur**: raam open, uit, ventilatieadvies, verwarmen, koelen, ontvochtigen of in rust. Er is er één tegelijk; een open raam gaat voor, want dan regelt Voto niet.
+- **Indicator onder de temperatuur**: raam open, ventilatieadvies, verwarmen, koelen, ontvochtigen of in rust. Er is er één tegelijk; een open raam gaat voor, want dan regelt Voto niet. Staat de thermostaat uit, dan is er geen indicator en zijn − en + niet te bedienen. Is de Voto niet bereikbaar of mislukt een wijziging, dan staat dat op dezelfde plek.
 - **Aan/uit**: uit zet de Voto uit; aan zet hem terug in de laatste stand van voor het uitzetten. De app volgt die stand ook als je hem via Homey of op de Voto zelf wijzigt. Is er nog geen stand bekend, dan wordt het automatisch. De stand kiezen doe je in Homey of op de Voto.
 - **Ring**: de kosten van vandaag, verdeeld over stroom, gas, water en vaste lasten, in de kleuren van het scherm van de Kostenmonitor.
 - **Pijl met percentage**: groen onder vorig jaar, rood erboven. De Kostenmonitor vergelijkt met hetzelfde deel van dezelfde dag vorig jaar en corrigeert voor het weer.
+- **Avond**: van 21:00 tot 07:00 zijn de kleuren gedempt.
 
 ## Opbouw
 
