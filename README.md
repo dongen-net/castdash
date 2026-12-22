@@ -97,6 +97,7 @@ Een push naar `main` met wijzigingen in `page/` zet de pagina op GitHub Pages. E
 - De app ziet alleen wat via Cast draait. Fotolijst, bediening van lampen en andere eigen schermen van de Hub gelden als rust.
 - Of een lopende timer of wekker in de Cast-status zichtbaar is, is nog niet gemeten.
 - Een dashboard dat iemand wegveegt, komt bij de volgende controle terug. Zet het apparaat uit om dat te voorkomen.
+- Verwijder je het apparaat terwijl het dashboard op de Hub staat, dan blijft het daar staan. Zet het apparaat eerst uit.
 - DashCast bevestigt dat het adres is ontvangen, niet dat de pagina is geladen.
 - Tijdens het laden toont DashCast het volledige adres, met de sleutel, kort onderin het scherm.
 - Zonder internet laadt de pagina niet: de Hub haalt haar op bij GitHub en het Cast-framework bij Google.
