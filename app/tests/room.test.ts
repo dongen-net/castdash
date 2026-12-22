@@ -1,5 +1,5 @@
 import { ApiError } from '../lib/apiError';
-import { checkMode, isVotoDevice, limitSetpoint, toRoomState } from '../lib/room';
+import { isVotoDevice, limitSetpoint, toRoomState } from '../lib/room';
 import { votoDevice } from './fixtures';
 
 function statusOf(action: () => unknown): number | null {
@@ -38,16 +38,6 @@ describe('limitSetpoint', () => {
   });
 });
 
-describe('checkMode', () => {
-  it('accepts a mode of this device', () => {
-    expect(checkMode(votoDevice(), 'off')).toBe('off');
-  });
-
-  it.each(['cool', 'OFF', '', null, undefined, ['off']])('rejects %p', (mode) => {
-    expect(statusOf(() => checkMode(votoDevice(), mode))).toBe(400);
-  });
-});
-
 describe('toRoomState', () => {
   it('passes on only what the page shows', () => {
     expect(toRoomState(votoDevice(), 'Kantoor')).toEqual({
@@ -55,7 +45,7 @@ describe('toRoomState', () => {
       available: true,
       temperature: 20.9,
       setpoint: { value: 20.5, min: 5, max: 30, step: 0.5 },
-      mode: { value: 'heat', options: [{ id: 'auto', title: 'Automatisch' }, { id: 'heat', title: 'Verhitten' }, { id: 'off', title: 'Uit' }] },
+      on: true,
       windowOpen: true,
       comfort: { id: 'too_dry', title: 'Te droog' },
       action: { id: 'heat', title: 'Verwarmen' },
@@ -65,8 +55,12 @@ describe('toRoomState', () => {
 
   it('copes with values that are not known yet', () => {
     const state = toRoomState(votoDevice({ capabilitiesObj: { target_temperature: { value: null, min: 5, max: 30 } } }), 'Kantoor');
-    expect(state).toMatchObject({ temperature: null, setpoint: { value: null, step: 0.5 }, mode: null, windowOpen: false, comfort: null, action: null, ventilation: null });
+    expect(state).toMatchObject({ temperature: null, setpoint: { value: null, step: 0.5 }, on: null, windowOpen: false, comfort: null, action: null, ventilation: null });
   });
+});
+
+it.each([['off', false], ['auto', true], ['cool', true], [null, null]])('reports mode %p as on: %p', (value, on) => {
+  expect(toRoomState(votoDevice({ capabilitiesObj: { thermostat_mode: { value } } }), 'Kantoor').on).toBe(on);
 });
 
 it('recognises only devices of the Voto app', () => {

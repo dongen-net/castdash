@@ -42,7 +42,11 @@
         <button id="up" type="button" aria-label="Warmer" disabled>+</button>
       </div>
 
-      <div id="modes" class="modes" role="group" aria-label="Modus"></div>
+      <button id="power" class="power" type="button" role="switch" aria-checked="false" aria-label="Thermostaat" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-off"/></svg>
+        <span id="power-text">–</span>
+        <span class="switch" aria-hidden="true"></span>
+      </button>
     </section>
 
     <section class="costs" id="costs" aria-label="Kosten">

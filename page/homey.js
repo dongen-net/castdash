@@ -19,8 +19,8 @@ export class HomeyClient {
     return (await this.#put('/setpoint', { value })).value;
   }
 
-  async setMode(mode) {
-    return (await this.#put('/mode', { mode })).mode;
+  async setPower(on) {
+    return (await this.#put('/power', { on })).on;
   }
 
   #put(path, fields) {

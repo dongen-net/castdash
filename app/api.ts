@@ -21,9 +21,9 @@ module.exports = {
     return { value: await homey.app.setSetpoint(hub, key, value) };
   },
 
-  async putMode({ homey, body }: ApiArgs) {
-    const { hub, key, mode } = fields(body);
-    return { mode: await homey.app.setMode(hub, key, mode) };
+  async putPower({ homey, body }: ApiArgs) {
+    const { hub, key, on } = fields(body);
+    return { on: await homey.app.setPower(hub, key, on) };
   },
 
   async getHubs({ homey }: ApiArgs) {

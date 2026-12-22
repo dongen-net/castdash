@@ -2,6 +2,7 @@ import { ApiError } from './apiError';
 import { numberOrNull } from './json';
 
 export const VOTO_APP_URI = 'homey:app:net.dongen.voto';
+export const MODE_OFF = 'off';
 const DEFAULT_STEP = 0.5;
 
 interface EnumValue {
@@ -37,7 +38,7 @@ export interface RoomState {
   available: boolean;
   temperature: number | null;
   setpoint: { value: number | null; min: number; max: number; step: number } | null;
-  mode: { value: string | null; options: Choice[] } | null;
+  on: boolean | null;
   windowOpen: boolean;
   comfort: Choice | null;
   /** What Voto wants for the room right now: idle, heat, cool or dehumidify. */
@@ -63,15 +64,28 @@ function setpointRange(device: ApiDevice): { value: number | null; min: number; 
   return { value: numberOrNull(capability.value), min, max, step: step !== null && step > 0 ? step : DEFAULT_STEP };
 }
 
+export function modeOf(device: ApiDevice): string | null {
+  const mode = device.capabilitiesObj?.['thermostat_mode']?.value;
+  return typeof mode === 'string' ? mode : null;
+}
+
+function isOn(device: ApiDevice): boolean | null {
+  const mode = modeOf(device);
+  return mode === null ? null : mode !== MODE_OFF;
+}
+
+export function modeOptions(device: ApiDevice): string[] {
+  return options(device.capabilitiesObj?.['thermostat_mode']).map(({ id }) => id);
+}
+
 export function toRoomState(device: ApiDevice, zoneName: string): RoomState {
   const capabilities = device.capabilitiesObj ?? {};
-  const mode = capabilities['thermostat_mode'];
   return {
     name: zoneName,
     available: device.available,
     temperature: numberOrNull(capabilities['measure_temperature']?.value),
     setpoint: setpointRange(device),
-    mode: mode ? { value: typeof mode.value === 'string' ? mode.value : null, options: options(mode) } : null,
+    on: isOn(device),
     windowOpen: capabilities['context_window']?.value === true,
     comfort: currentChoice(capabilities['comfort_state']),
     action: currentChoice(capabilities['climate_action']),
@@ -89,10 +103,4 @@ export function limitSetpoint(device: ApiDevice, value: unknown): number {
   const stepped = min + Math.round((requested - min) / step) * step;
   // Multiples of a step like 0.1 pick up floating point noise.
   return Number(Math.min(max, Math.max(min, stepped)).toFixed(3));
-}
-
-export function checkMode(device: ApiDevice, mode: unknown): string {
-  const allowed = options(device.capabilitiesObj?.['thermostat_mode']).find(({ id }) => id === mode);
-  if (!allowed) throw new ApiError(400, 'Onbekende modus voor het gekoppelde apparaat');
-  return allowed.id;
 }

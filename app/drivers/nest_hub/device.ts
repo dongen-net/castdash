@@ -5,10 +5,12 @@ import type { DashboardSession } from '../../lib/dashboard';
 import { createHubKey } from '../../lib/hubKey';
 import { DashboardKeeper } from '../../lib/keeper';
 import { isInWindow, minutesInTimeZone, parseTime } from '../../lib/timeWindow';
+import type CastDashApp from '../../app';
 import type NestHubDriver from './driver';
 
 const STORE_SESSION = 'session';
 const STORE_VOTO_ID = 'votoId';
+const STORE_LAST_MODE = 'lastMode';
 const SETTING_KEY = 'hub_key';
 const SETTING_VOTO_NAME = 'voto_name';
 const SETTING_WINDOW_START = 'window_start';
@@ -61,6 +63,7 @@ export default class NestHubDevice extends Homey.Device {
     if (typeof this.hubKey() !== 'string' || this.hubKey() === '') await this.setSettings({ [SETTING_KEY]: createHubKey() });
     if (typeof this.getCapabilityValue('onoff') !== 'boolean') await this.setCapabilityValue('onoff', false);
     this.checkSoon(0);
+    await (this.homey.app as CastDashApp).syncModes();
   }
 
   // eslint-disable-next-line @typescript-eslint/require-await -- the SDK expects a promise
@@ -105,6 +108,16 @@ export default class NestHubDevice extends Homey.Device {
     return typeof id === 'string' ? id : null;
   }
 
+  /** The last mode of the linked Voto other than off. */
+  lastMode(): string | null {
+    const mode: unknown = this.getStoreValue(STORE_LAST_MODE);
+    return typeof mode === 'string' ? mode : null;
+  }
+
+  async rememberMode(mode: string): Promise<void> {
+    if (mode !== this.lastMode()) await this.setStoreValue(STORE_LAST_MODE, mode);
+  }
+
   isDashboardShowing(): boolean {
     return this.keeper.isShowing();
   }
@@ -115,6 +128,8 @@ export default class NestHubDevice extends Homey.Device {
   }
 
   async linkVoto(voto: { id: string; name: string } | null): Promise<void> {
+    // The remembered mode belongs to the Voto it was read from.
+    if (voto?.id !== this.votoId()) await this.setStoreValue(STORE_LAST_MODE, null);
     await this.setStoreValue(STORE_VOTO_ID, voto?.id ?? null);
     await this.setSettings({ [SETTING_VOTO_NAME]: voto?.name ?? NO_VOTO });
   }
