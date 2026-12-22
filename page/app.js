@@ -1,20 +1,25 @@
 import { keepOnScreen } from './cast.js';
 import { DeniedError, HomeyClient } from './homey.js';
 import {
+  costsNoticeFor,
   describeDelta,
   formatDegrees,
   formatEuros,
   formatWatts,
   indicatorFor,
+  isEvening,
   noticeFor,
   parseParams,
   partLabel,
   PendingValue,
   ringSegments,
+  roomNoticeFor,
   stepSetpoint,
 } from './model.js';
 
 const POLL_MS = 15_000;
+/** Polling faster while a change awaits confirmation keeps the setpoint from looking stuck. */
+const CONFIRM_POLL_MS = 2_000;
 /** Long enough to tap several steps, so Voto gets one new setpoint instead of a series. */
 const SETPOINT_SEND_DELAY_MS = 1_500;
 /** One missed poll is common on wifi; hiding the dashboard for it would make the screen restless. */
@@ -30,6 +35,7 @@ let error = null;
 let failures = 0;
 let actionFailed = false;
 let sendTimer = null;
+let pollTimer = null;
 
 function renderPower(on) {
   const known = typeof on === 'boolean';
@@ -39,7 +45,8 @@ function renderPower(on) {
 }
 
 function renderIndicator(room, on) {
-  const indicator = indicatorFor(room, on);
+  const notice = actionFailed ? 'Wijziging niet doorgevoerd' : roomNoticeFor(state);
+  const indicator = notice ? { kind: 'warning', text: notice } : indicatorFor(room, on);
   byId('indicator').hidden = !indicator;
   if (!indicator) return;
   byId('indicator').dataset.kind = indicator.kind;
@@ -49,7 +56,7 @@ function renderIndicator(room, on) {
 
 function ringSegment({ key, start, length }) {
   const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-  const attributes = { cx: 50, cy: 50, r: 44, pathLength: 100, 'stroke-dasharray': `${length} ${100 - length}`, 'stroke-dashoffset': -start };
+  const attributes = { cx: 50, cy: 50, r: 46, pathLength: 100, 'stroke-dasharray': `${length} ${100 - length}`, 'stroke-dashoffset': -start };
   for (const [name, value] of Object.entries(attributes)) circle.setAttribute(name, value);
   circle.dataset.part = key;
   return circle;
@@ -97,18 +104,21 @@ function render() {
   const value = setpoint.shown(room?.setpoint?.value ?? null);
   byId('setpoint').textContent = formatDegrees(value);
   document.querySelector('.setpoint').classList.toggle('pending', setpoint.active);
-  byId('down').disabled = !room?.setpoint || value === null || value <= room.setpoint.min;
-  byId('up').disabled = !room?.setpoint || value === null || value >= room.setpoint.max;
+  const adjustable = room?.setpoint && value !== null && on !== false;
+  document.querySelector('.room').classList.toggle('off', on === false);
+  byId('down').disabled = !adjustable || value <= room.setpoint.min;
+  byId('up').disabled = !adjustable || value >= room.setpoint.max;
 
   byId('today').textContent = formatEuros(costs?.todayEur ?? costs?.actual);
   renderParts(costs);
   byId('forecast').textContent = formatEuros(costs?.forecast);
-  byId('per-hour').textContent = formatEuros(costs?.eurPerHour);
   byId('house').textContent = formatWatts(costs?.houseW);
-  byId('airco').textContent = formatWatts(costs?.aircoW);
   byId('costs').classList.toggle('stale', costs?.stale === true);
+  const costsNotice = costsNoticeFor(state);
+  byId('costs-title').textContent = costsNotice ?? 'Vandaag';
+  byId('costs-title').classList.toggle('warning', costsNotice !== null);
 
-  showNotice(actionFailed && !error ? 'Wijziging niet doorgevoerd' : noticeFor({ error, state }));
+  showNotice(noticeFor(error));
 }
 
 function showNotice(text) {
@@ -117,7 +127,9 @@ function showNotice(text) {
 }
 
 function renderClock() {
-  byId('clock').textContent = new Date().toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
+  const now = new Date();
+  byId('clock').textContent = now.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
+  byId('dashboard').dataset.evening = String(isEvening(now));
 }
 
 async function refresh() {
@@ -138,7 +150,12 @@ async function refresh() {
 
 async function poll() {
   await refresh();
-  setTimeout(poll, POLL_MS);
+  pollIn(failures === 0 && (setpoint.active || power.active) ? CONFIRM_POLL_MS : POLL_MS);
+}
+
+function pollIn(delayMs) {
+  clearTimeout(pollTimer);
+  pollTimer = setTimeout(poll, delayMs);
 }
 
 /** `store` puts the accepted value in the last known state, so a later failed change falls back to it and not to an older poll. */
@@ -147,6 +164,7 @@ async function send(pending, version, write, store) {
     const accepted = await write();
     if (state?.room) store(state.room, accepted);
     pending.sent(version, accepted, Date.now());
+    pollIn(CONFIRM_POLL_MS);
   } catch {
     pending.failed(version);
     actionFailed = true;

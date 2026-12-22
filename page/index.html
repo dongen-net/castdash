@@ -19,17 +19,21 @@
     <symbol id="icon-dehumidify" viewBox="0 0 24 24"><path d="M12 3c4 5 6.5 8 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 11 8 8 12 3zM9 15a3 3 0 0 0 3 3"/></symbol>
     <symbol id="icon-ventilate" viewBox="0 0 24 24"><path d="M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7a2.5 2.5 0 1 1-2.5 2.5"/></symbol>
     <symbol id="icon-idle" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
-    <symbol id="icon-off" viewBox="0 0 24 24"><path d="M12 3v9M7 6a8 8 0 1 0 10 0"/></symbol>
+    <symbol id="icon-warning" viewBox="0 0 24 24"><path d="M12 3.5L22 20.5H2zM12 10v5M12 17.8v.2"/></symbol>
   </svg>
   <main id="dashboard" data-connection="loading">
     <section class="room" aria-label="Kamer">
       <header>
         <h1 id="room-name">CastDash</h1>
-        <span id="comfort" class="comfort"></span>
+        <button id="power" class="power" type="button" role="switch" aria-checked="false" aria-label="Thermostaat" disabled>
+          <span id="power-text">–</span>
+          <span class="switch" aria-hidden="true"></span>
+        </button>
       </header>
 
       <div class="reading">
         <p class="temperature"><span id="temperature">–</span><small>°C</small></p>
+        <p id="comfort" class="comfort"></p>
         <p id="indicator" class="indicator" role="status" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><use id="indicator-icon"/></svg>
           <span id="indicator-text"></span>
@@ -41,33 +45,26 @@
         <p><span class="label">Ingesteld</span><span id="setpoint">–</span></p>
         <button id="up" type="button" aria-label="Warmer" disabled>+</button>
       </div>
-
-      <button id="power" class="power" type="button" role="switch" aria-checked="false" aria-label="Thermostaat" disabled>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-off"/></svg>
-        <span id="power-text">–</span>
-        <span class="switch" aria-hidden="true"></span>
-      </button>
     </section>
 
     <section class="costs" id="costs" aria-label="Kosten">
-      <header><h2>Vandaag</h2><span id="clock"></span></header>
+      <header><h2 id="costs-title">Vandaag</h2><span id="clock"></span></header>
       <div class="ring">
         <svg viewBox="0 0 100 100" aria-hidden="true">
-          <circle class="track" cx="50" cy="50" r="44"/>
+          <circle class="track" cx="50" cy="50" r="46"/>
           <g id="ring"></g>
         </svg>
         <p>
           <strong id="today">–</strong>
+          <small>tot nu toe</small>
           <span id="delta" class="delta" hidden></span>
           <small id="delta-label" hidden></small>
         </p>
       </div>
       <ul id="parts" class="parts"></ul>
       <dl>
-        <div><dt>Verwacht</dt><dd id="forecast">–</dd></div>
-        <div><dt>Nu per uur</dt><dd id="per-hour">–</dd></div>
-        <div><dt>Huis</dt><dd id="house">–</dd></div>
-        <div><dt>waarvan airco</dt><dd id="airco">–</dd></div>
+        <div><dt>Hele dag, verwacht</dt><dd id="forecast">–</dd></div>
+        <div><dt>Verbruik nu</dt><dd id="house">–</dd></div>
       </dl>
     </section>
 
