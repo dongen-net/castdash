@@ -1,0 +1,32 @@
+# 0002: DashCast als ontvanger, met een eigen start van het Cast-framework
+
+Datum: 2026-12-22 · Status: aangenomen
+
+## Context
+
+Een eigen Cast-ontvanger vraagt een registratie bij Google. DashCast (app-id `84912283`) is een bestaande ontvanger die een willekeurig adres in een iframe laadt. Een gewone pagina in DashCast heeft op een Nest Hub twee problemen, gemeten op 2026-12-22: de Hub sluit haar na ongeveer tien minuten, en tikken komen niet aan.
+
+## Besluit
+
+De app start DashCast en stuurt het adres. De pagina start daarnaast zelf het Cast-framework (CAF):
+
+1. met `disableIdleTimeout` en `touchScreenOptimizedApp`;
+2. CSS verbergt de laag `<touch-controls>` die CAF toevoegt en die alle tikken opvangt;
+3. elke negen minuten laadt de pagina een afbeelding van 1x1 als media, zodat de Hub haar niet als inactief afsluit.
+
+De app praat met een kleine eigen implementatie van het Cast v2-protocol. De bestaande npm-pakketten (`castv2`, `castv2-client`) krijgen sinds 2022 geen updates meer, en de app heeft maar vier berichten nodig.
+
+## Overwogen opties
+
+| Optie | Voor | Tegen |
+|---|---|---|
+| DashCast met CAF in de pagina (gekozen) | Geen registratie, gemeten op een echte Hub | Afhankelijk van twee dingen van derden |
+| Eigen ontvanger registreren | Volledige controle, geen iframe | Ontwikkelaarsaccount bij Google, registratie per apparaat of publicatie |
+| DashCast zonder CAF | Eenvoudigste pagina | De Hub sluit de pagina na ongeveer tien minuten |
+
+## Gevolgen
+
+- Met deze combinatie bleef de pagina in de meting langer dan een kwartier staan en kwamen tikken aan.
+- DashCast stuurt het bericht terug zodra het het adres heeft. De app beschouwt de cast pas dan als geslaagd en begint anders bij de volgende controle opnieuw.
+- De app bewaart de sessie die ze zelf startte. Een DashCast-sessie van iemand anders laat ze met rust.
+- DashCast en CAF zijn van derden. Verandert Google het gedrag van CAF, dan kan een van de drie stappen breken.
