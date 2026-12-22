@@ -1,0 +1,66 @@
+{
+  "id": "net.dongen.castdash",
+  "version": "0.1.0",
+  "compatibility": ">=12.2.0",
+  "sdk": 3,
+  "platforms": [
+    "local"
+  ],
+  "name": {
+    "en": "CastDash",
+    "nl": "CastDash"
+  },
+  "description": {
+    "en": "Keep room climate and energy costs on your smart display",
+    "nl": "Houd kamerklimaat en energiekosten op je slimme scherm"
+  },
+  "category": [
+    "tools"
+  ],
+  "permissions": [
+    "homey:manager:api",
+    "homey:app:net.dongen.costmonitor"
+  ],
+  "brandColor": "#1F6F78",
+  "author": {
+    "name": "Andy van Dongen"
+  },
+  "source": "https://github.com/dongen-net/castdash",
+  "bugs": {
+    "url": "https://github.com/dongen-net/castdash/issues"
+  },
+  "images": {
+    "small": "/assets/images/small.png",
+    "large": "/assets/images/large.png",
+    "xlarge": "/assets/images/xlarge.png"
+  },
+  "api": {
+    "getState": {
+      "method": "GET",
+      "path": "/state",
+      "public": true
+    },
+    "putSetpoint": {
+      "method": "PUT",
+      "path": "/setpoint",
+      "public": true
+    },
+    "putMode": {
+      "method": "PUT",
+      "path": "/mode",
+      "public": true
+    },
+    "getHubs": {
+      "method": "GET",
+      "path": "/hubs"
+    },
+    "putVoto": {
+      "method": "PUT",
+      "path": "/hubs/:id/voto"
+    },
+    "postKey": {
+      "method": "POST",
+      "path": "/hubs/:id/key"
+    }
+  }
+}

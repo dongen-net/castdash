@@ -1,0 +1,72 @@
+[
+  {
+    "type": "group",
+    "label": {
+      "en": "Time window",
+      "nl": "Tijdvenster"
+    },
+    "children": [
+      {
+        "id": "window_start",
+        "type": "text",
+        "label": {
+          "en": "From",
+          "nl": "Vanaf"
+        },
+        "value": "07:00",
+        "hint": {
+          "en": "Time as HH:MM. Outside the window the app stops its own dashboard.",
+          "nl": "Tijd als UU:MM. Buiten het venster stopt de app het eigen dashboard."
+        }
+      },
+      {
+        "id": "window_end",
+        "type": "text",
+        "label": {
+          "en": "Until",
+          "nl": "Tot"
+        },
+        "value": "23:00",
+        "hint": {
+          "en": "An end before the start spans midnight. Equal times mean the whole day.",
+          "nl": "Een eindtijd voor de begintijd loopt over middernacht. Gelijke tijden betekenen de hele dag."
+        }
+      }
+    ]
+  },
+  {
+    "type": "group",
+    "label": {
+      "en": "Dashboard",
+      "nl": "Dashboard"
+    },
+    "children": [
+      {
+        "id": "voto_name",
+        "type": "label",
+        "label": {
+          "en": "Linked Voto",
+          "nl": "Gekoppelde Voto"
+        },
+        "value": "-",
+        "hint": {
+          "en": "Choose the Voto in this app's settings.",
+          "nl": "Kies de Voto in de instellingen van deze app."
+        }
+      },
+      {
+        "id": "hub_key",
+        "type": "label",
+        "label": {
+          "en": "Key",
+          "nl": "Sleutel"
+        },
+        "value": "",
+        "hint": {
+          "en": "Gives access to this Hub's dashboard. Renew it in this app's settings.",
+          "nl": "Geeft toegang tot het dashboard van deze Hub. Vernieuwen kan in de instellingen van deze app."
+        }
+      }
+    ]
+  }
+]

@@ -1,0 +1,31 @@
+{
+  "actions": [
+    {
+      "id": "start_casting",
+      "title": {
+        "en": "Start showing the dashboard",
+        "nl": "Start het tonen van het dashboard"
+      },
+      "hint": {
+        "en": "The dashboard appears once the Hub is idle and within the time window.",
+        "nl": "Het dashboard verschijnt zodra de Hub niets anders doet en het tijdvenster open is."
+      }
+    },
+    {
+      "id": "stop_casting",
+      "title": {
+        "en": "Stop showing the dashboard",
+        "nl": "Stop het tonen van het dashboard"
+      }
+    }
+  ],
+  "conditions": [
+    {
+      "id": "dashboard_showing",
+      "title": {
+        "en": "The dashboard !{{is|isn't}} on the Hub",
+        "nl": "Het dashboard staat !{{op|niet op}} de Hub"
+      }
+    }
+  ]
+}
