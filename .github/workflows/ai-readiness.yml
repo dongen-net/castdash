@@ -1,0 +1,36 @@
+name: AI Readiness
+
+on:
+  pull_request:
+    paths:
+      - 'apm.yml'
+      - 'apm.lock.yaml'
+      - 'AGENTS.md'
+      - 'CLAUDE.md'
+      - '.github/workflows/ai-readiness.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  readiness:
+    runs-on: ubuntu-latest
+    env:
+      HAS_TOKEN: ${{ secrets.NDYGEN_PAT != '' }}
+    steps:
+      # Pull requests from forks never receive secrets, and the package is private.
+      - name: Explain skipped steps
+        if: env.HAS_TOKEN != 'true'
+        run: echo "::warning::NDYGEN_PAT is not available, so the APM install and audit were skipped."
+
+      - uses: actions/checkout@v4
+
+      - name: Install and audit APM packages
+        if: env.HAS_TOKEN == 'true'
+        uses: microsoft/apm-action@v1
+        with:
+          github-token: ${{ secrets.NDYGEN_PAT }}
+
+      - name: Run APM audit
+        if: env.HAS_TOKEN == 'true'
+        run: apm audit
