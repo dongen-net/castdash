@@ -28,8 +28,10 @@ DashCast laadt een webadres op de Hub. Die pagina moet via HTTPS komen en heeft 
 - DashCast toont tijdens het laden kort het volledige adres op het scherm. Wie bij de Hub staat kan de kamer toch al bedienen.
 - De Hub heeft internet nodig om de pagina te laden.
 
-## Open risico: Local Network Access
+## Local Network Access
 
-Chrome vraagt sinds versie 142 toestemming als een openbare pagina een adres in het thuisnetwerk aanspreekt. In een iframe moet de omliggende pagina dat recht bovendien doorgeven, en DashCast doet dat niet. De Hub draait Chrome 152. Of Google deze controle ook in Cast-ontvangers afdwingt, is niet gedocumenteerd en nog niet gemeten.
+Chrome vraagt sinds versie 142 toestemming als een openbare pagina een adres in het thuisnetwerk aanspreekt. Op een Nest Hub (Chrome 152) is op 2026-12-22 gemeten dat dit geen belemmering is: een openbare HTTPS-pagina las via het adres op `homeylocal.com` gegevens van de Homey. Ook de CORS-controle vooraf voor `PUT` met JSON staat Homey toe.
 
-Toont de Hub "Geen verbinding met Homey" terwijl een browser in huis de gegevens wel krijgt, dan is dit de waarschijnlijke oorzaak. Uitwegen, in volgorde van ingreep: casten met `force: true`, zodat de pagina niet in een iframe draait, of de pagina vanaf de Homey zelf aanbieden, zodat alles binnen het thuisnetwerk blijft.
+De meting geldt voor een pagina die zelf het hoofdvenster is. In het iframe van DashCast is het niet gemeten, en daar zou DashCast het recht moeten doorgeven, wat het niet doet. Daarom cast de app met `force: true`; zie [0002](0002-dashcast-met-eigen-cast-framework.md).
+
+Dwingt Google de controle later wel af, dan is de uitweg de pagina vanaf de Homey zelf aan te bieden.

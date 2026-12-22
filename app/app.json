@@ -1,0 +1,259 @@
+{
+  "_comment": "This file is generated. Please edit .homeycompose/app.json instead.",
+  "id": "net.dongen.castdash",
+  "version": "0.1.0",
+  "compatibility": ">=12.2.0",
+  "sdk": 3,
+  "platforms": [
+    "local"
+  ],
+  "name": {
+    "en": "CastDash",
+    "nl": "CastDash"
+  },
+  "description": {
+    "en": "Keep room climate and energy costs on your smart display",
+    "nl": "Houd kamerklimaat en energiekosten op je slimme scherm"
+  },
+  "category": [
+    "tools"
+  ],
+  "permissions": [
+    "homey:manager:api",
+    "homey:app:net.dongen.costmonitor"
+  ],
+  "brandColor": "#1F6F78",
+  "author": {
+    "name": "Andy van Dongen"
+  },
+  "source": "https://github.com/dongen-net/castdash",
+  "bugs": {
+    "url": "https://github.com/dongen-net/castdash/issues"
+  },
+  "images": {
+    "small": "/assets/images/small.png",
+    "large": "/assets/images/large.png",
+    "xlarge": "/assets/images/xlarge.png"
+  },
+  "api": {
+    "getState": {
+      "method": "GET",
+      "path": "/state",
+      "public": true
+    },
+    "putSetpoint": {
+      "method": "PUT",
+      "path": "/setpoint",
+      "public": true
+    },
+    "putMode": {
+      "method": "PUT",
+      "path": "/mode",
+      "public": true
+    },
+    "getHubs": {
+      "method": "GET",
+      "path": "/hubs"
+    },
+    "putVoto": {
+      "method": "PUT",
+      "path": "/hubs/:id/voto"
+    },
+    "postKey": {
+      "method": "POST",
+      "path": "/hubs/:id/key"
+    }
+  },
+  "flow": {
+    "conditions": [
+      {
+        "id": "dashboard_showing",
+        "title": {
+          "en": "The dashboard !{{is|isn't}} on the Hub",
+          "nl": "Het dashboard staat !{{op|niet op}} de Hub"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=nest_hub"
+          }
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "id": "start_casting",
+        "title": {
+          "en": "Start showing the dashboard",
+          "nl": "Start het tonen van het dashboard"
+        },
+        "hint": {
+          "en": "The dashboard appears once the Hub is idle and within the time window.",
+          "nl": "Het dashboard verschijnt zodra de Hub niets anders doet en het tijdvenster open is."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=nest_hub"
+          }
+        ]
+      },
+      {
+        "id": "stop_casting",
+        "title": {
+          "en": "Stop showing the dashboard",
+          "nl": "Stop het tonen van het dashboard"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=nest_hub"
+          }
+        ]
+      }
+    ]
+  },
+  "drivers": [
+    {
+      "name": {
+        "en": "Nest Hub",
+        "nl": "Nest Hub"
+      },
+      "class": "other",
+      "capabilities": [
+        "onoff"
+      ],
+      "capabilitiesOptions": {
+        "onoff": {
+          "title": {
+            "en": "Show dashboard",
+            "nl": "Dashboard tonen"
+          },
+          "insights": false
+        }
+      },
+      "platforms": [
+        "local"
+      ],
+      "connectivity": [
+        "lan"
+      ],
+      "discovery": "nest_hub",
+      "images": {
+        "small": "/drivers/nest_hub/assets/images/small.png",
+        "large": "/drivers/nest_hub/assets/images/large.png",
+        "xlarge": "/drivers/nest_hub/assets/images/xlarge.png"
+      },
+      "pair": [
+        {
+          "id": "list_devices",
+          "template": "list_devices",
+          "navigation": {
+            "next": "add_devices"
+          }
+        },
+        {
+          "id": "add_devices",
+          "template": "add_devices"
+        }
+      ],
+      "id": "nest_hub",
+      "settings": [
+        {
+          "type": "group",
+          "label": {
+            "en": "Time window",
+            "nl": "Tijdvenster"
+          },
+          "children": [
+            {
+              "id": "window_start",
+              "type": "text",
+              "label": {
+                "en": "From",
+                "nl": "Vanaf"
+              },
+              "value": "07:00",
+              "hint": {
+                "en": "Time as HH:MM. Outside the window the app stops its own dashboard.",
+                "nl": "Tijd als UU:MM. Buiten het venster stopt de app het eigen dashboard."
+              }
+            },
+            {
+              "id": "window_end",
+              "type": "text",
+              "label": {
+                "en": "Until",
+                "nl": "Tot"
+              },
+              "value": "23:00",
+              "hint": {
+                "en": "An end before the start spans midnight. Equal times mean the whole day.",
+                "nl": "Een eindtijd voor de begintijd loopt over middernacht. Gelijke tijden betekenen de hele dag."
+              }
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "label": {
+            "en": "Dashboard",
+            "nl": "Dashboard"
+          },
+          "children": [
+            {
+              "id": "voto_name",
+              "type": "label",
+              "label": {
+                "en": "Linked Voto",
+                "nl": "Gekoppelde Voto"
+              },
+              "value": "-",
+              "hint": {
+                "en": "Choose the Voto in this app's settings.",
+                "nl": "Kies de Voto in de instellingen van deze app."
+              }
+            },
+            {
+              "id": "hub_key",
+              "type": "label",
+              "label": {
+                "en": "Key",
+                "nl": "Sleutel"
+              },
+              "value": "",
+              "hint": {
+                "en": "Gives access to this Hub's dashboard. Renew it in this app's settings.",
+                "nl": "Geeft toegang tot het dashboard van deze Hub. Vernieuwen kan in de instellingen van deze app."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "discovery": {
+    "nest_hub": {
+      "type": "mdns-sd",
+      "mdns-sd": {
+        "protocol": "tcp",
+        "name": "googlecast"
+      },
+      "id": "{{txt.id}}",
+      "conditions": [
+        [
+          {
+            "field": "txt.md",
+            "match": {
+              "type": "string",
+              "value": "Google Nest Hub"
+            }
+          }
+        ]
+      ]
+    }
+  }
+}

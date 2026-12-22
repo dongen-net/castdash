@@ -1,0 +1,8 @@
+{
+  "settings": {
+    "invalid_time": "Vul tijden in als UU:MM, bijvoorbeeld 07:00."
+  },
+  "device": {
+    "unreachable": "De Hub is niet bereikbaar. De app blijft het proberen."
+  }
+}

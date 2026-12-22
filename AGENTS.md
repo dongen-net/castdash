@@ -50,6 +50,7 @@ Everything in `lib/` is free of the Homey SDK. Add new logic there with a test.
 - **An idle Nest Hub reports no apps at all**, not the backdrop. Both count as idle.
 - **Every public endpoint checks Hub and key first**, with one identical 403 for an unknown Hub and a wrong key.
 - **The key travels in the URL fragment.** Never put it in a query string to the page host, in storage or in a log line.
+- **Cast with `force: true`.** The page must be the top-level receiver; inside DashCast's iframe nothing was measured (ADR 0002). DashCast then sends no confirmation.
 - **Cast tricks measured on a real Hub**, all needed: `disableIdleTimeout` and `touchScreenOptimizedApp`; hiding `<touch-controls>`, which swallows every tap; loading an image every 9 minutes, or the Hub closes the page after about 10.
 
 ## API contract

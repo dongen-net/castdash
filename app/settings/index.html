@@ -1,0 +1,71 @@
+<!doctype html>
+<html>
+<head>
+  <script type="text/javascript" src="/homey.js" data-origin="settings"></script>
+  <style>
+    .problems { color: #c0392b; }
+    .ok { color: #27ae60; }
+  </style>
+</head>
+<body>
+  <header class="homey-header">
+    <h1 class="homey-title">CastDash</h1>
+    <p class="homey-subtitle">Kies per Nest Hub welke Voto het dashboard bedient. Het tijdvenster en de sleutel staan in de instellingen van het apparaat zelf.</p>
+  </header>
+
+  <p id="result"></p>
+  <div id="hubs"></div>
+
+  <script type="text/javascript">
+    function onHomeyReady(Homey) {
+      const result = document.getElementById('result');
+      const container = document.getElementById('hubs');
+
+      const show = (text, cls) => { result.textContent = text; result.className = cls; };
+      const element = (tag, className, text) => {
+        const el = document.createElement(tag);
+        el.className = className;
+        if (text) el.textContent = text;
+        return el;
+      };
+      const report = (what, done) => (err) => {
+        if (err) show(`${what} mislukt: ${err.message || err}`, 'problems');
+        else show(done, 'ok');
+      };
+
+      function renderHub(hub, votos) {
+        const fieldset = element('fieldset', 'homey-form-fieldset');
+        fieldset.append(element('legend', 'homey-form-legend', hub.name));
+
+        const group = element('div', 'homey-form-group');
+        const label = element('label', 'homey-form-label', 'Voto');
+        const select = element('select', 'homey-form-select');
+        select.id = `voto-${hub.id}`;
+        label.htmlFor = select.id;
+        select.add(new Option('Geen', ''));
+        for (const voto of votos) select.add(new Option(voto.name, voto.id, false, voto.id === hub.votoId));
+        select.addEventListener('change', () => {
+          Homey.api('PUT', `/hubs/${encodeURIComponent(hub.id)}/voto`, { votoId: select.value || null }, report('Koppelen', 'Opgeslagen.'));
+        });
+        group.append(label, select);
+
+        const renew = element('button', 'homey-button-secondary', 'Sleutel vernieuwen');
+        renew.type = 'button';
+        renew.addEventListener('click', () => {
+          Homey.api('POST', `/hubs/${encodeURIComponent(hub.id)}/key`, {}, report('Vernieuwen', 'Nieuwe sleutel gemaakt. Een dashboard dat nu op de Hub staat, wordt opnieuw geladen.'));
+        });
+
+        fieldset.append(group, renew);
+        container.append(fieldset);
+      }
+
+      Homey.api('GET', '/hubs', null, (err, data) => {
+        if (err) show(`Hubs ophalen mislukt: ${err.message || err}`, 'problems');
+        else if (data.hubs.length === 0) show('Voeg eerst een Nest Hub toe als apparaat.', '');
+        else for (const hub of data.hubs) renderHub(hub, data.votos);
+        Homey.ready();
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+{
+  "name": "net.dongen.castdash",
+  "version": "0.1.0",
+  "description": "Touch dashboard that stays cast on a Google Nest Hub",
+  "main": "app.js",
+  "private": true,
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit -p tests",
+    "test": "jest",
+    "lint": "eslint .",
+    "validate": "homey app validate --level=publish",
+    "homey:install": "npm run build && homey app install"
+  },
+  "author": {
+    "name": "Andy van Dongen"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "homey-api": "^3.21.3"
+  },
+  "devDependencies": {
+    "@swc/core": "^1.16.21",
+    "@swc/jest": "^0.2.39",
+    "@types/homey": "npm:homey-apps-sdk-v3-types@^1.8.3",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^26.6.6",
+    "eslint": "^10.14.0",
+    "homey": "^4.6.4",
+    "jest": "^30.5.2",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.72.1"
+  }
+}

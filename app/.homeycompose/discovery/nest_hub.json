@@ -1,0 +1,19 @@
+{
+  "type": "mdns-sd",
+  "mdns-sd": {
+    "protocol": "tcp",
+    "name": "googlecast"
+  },
+  "id": "{{txt.id}}",
+  "conditions": [
+    [
+      {
+        "field": "txt.md",
+        "match": {
+          "type": "string",
+          "value": "Google Nest Hub"
+        }
+      }
+    ]
+  ]
+}
