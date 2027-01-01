@@ -79,7 +79,7 @@ function renderParts(costs) {
   byId('ring').replaceChildren(...ringSegments(parts).map(ringSegment));
   byId('parts').replaceChildren(...parts.map(partRow));
 
-  const delta = describeDelta(costs?.deltaPct);
+  const delta = describeDelta(costs);
   byId('delta').hidden = !delta;
   byId('delta-label').hidden = !delta;
   if (!delta) return;

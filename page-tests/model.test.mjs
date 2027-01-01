@@ -206,13 +206,17 @@ describe('ringSegments', () => {
 
 describe('describeDelta', () => {
   it('tells below from above last year', () => {
-    assert.deepEqual(describeDelta(-32.7), { trend: 'below', text: '▼ 33%', label: 'onder vorig jaar' });
-    assert.deepEqual(describeDelta(12.4), { trend: 'above', text: '▲ 12%', label: 'boven vorig jaar' });
-    assert.equal(describeDelta(-0.3).trend, 'equal');
+    assert.deepEqual(describeDelta({ actualDeltaPct: -32.7 }), { trend: 'below', text: '▼ 33%', label: 'onder vorig jaar' });
+    assert.deepEqual(describeDelta({ actualDeltaPct: 12.4 }), { trend: 'above', text: '▲ 12%', label: 'boven vorig jaar' });
+    assert.equal(describeDelta({ actualDeltaPct: -0.3 }).trend, 'equal');
   });
 
   it('is absent without a comparison', () => {
     assert.equal(describeDelta(null), null);
-    assert.equal(describeDelta(undefined), null);
+    assert.equal(describeDelta({ actualDeltaPct: null }), null);
+  });
+
+  it('does not pass off the weather-corrected percentage of an older app as a cost difference', () => {
+    assert.equal(describeDelta({ deltaPct: -32.7 }), null);
   });
 });

@@ -10,5 +10,9 @@
   "0.3.0": {
     "en": "One button switches the thermostat on and off. Switching on returns to the last mode.",
     "nl": "Eén knop zet de thermostaat aan en uit. Aanzetten gaat terug naar de laatste stand."
+  },
+  "0.4.0": {
+    "en": "The percentage shows the real cost difference with last year. Needs the latest Cost Monitor.",
+    "nl": "Het percentage toont het werkelijke kostenverschil met vorig jaar. Vraagt de nieuwste Kostenmonitor."
   }
 }
