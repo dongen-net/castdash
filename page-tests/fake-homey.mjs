@@ -28,7 +28,7 @@ const parts = [
   { key: 'water', eur: 0.31 },
   { key: 'fixed', eur: 1.32 },
 ];
-const costs = { stale: false, eurPerHour: 0.25, todayEur: 4.6, houseW: 1769, aircoW: 472, actual: 4.6, forecast: 8.64, lastYear: 7.95, deltaPct: -32.7, parts };
+const costs = { stale: false, eurPerHour: 0.25, todayEur: 4.6, houseW: 1769, aircoW: 472, actual: 4.6, forecast: 8.64, lastYear: 7.95, actualDeltaPct: 8.4, parts };
 
 async function readJson(request) {
   let body = '';

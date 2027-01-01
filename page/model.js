@@ -122,9 +122,11 @@ export function ringSegments(parts) {
 }
 
 /** Below last year is good, above is bad; the arrow repeats what the colour says. */
-export function describeDelta(deltaPct) {
-  if (deltaPct === null || deltaPct === undefined) return null;
-  const rounded = Math.round(deltaPct);
+export function describeDelta(costs) {
+  // An app from before 0.4.0 sends only a percentage at equal prices and weather, which says nothing about real costs.
+  const actualDeltaPct = costs?.actualDeltaPct ?? null;
+  if (actualDeltaPct === null) return null;
+  const rounded = Math.round(actualDeltaPct);
   if (rounded === 0) return { trend: 'equal', text: '=', label: 'als vorig jaar' };
   return rounded < 0
     ? { trend: 'below', text: `▼ ${-rounded}%`, label: 'onder vorig jaar' }

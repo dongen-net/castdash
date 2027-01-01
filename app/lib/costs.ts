@@ -9,8 +9,8 @@ export interface CostsState {
   actual: number | null;
   forecast: number | null;
   lastYear: number | null;
-  /** Percentage against the same part of the day last year, corrected for the weather by Cost Monitor. */
-  deltaPct: number | null;
+  /** Real cost difference with the same part of the day last year, at the tariffs of that time and not corrected for the weather. */
+  actualDeltaPct: number | null;
   parts: { key: string; eur: number }[];
 }
 
@@ -39,7 +39,7 @@ export function toCostsState(summary: unknown): CostsState | null {
     actual: numberOrNull(total['actual']),
     forecast: numberOrNull(total['forecast']),
     lastYear: numberOrNull(total['lastYear']),
-    deltaPct: numberOrNull(total['deltaPct']),
+    actualDeltaPct: numberOrNull(total['actualDeltaPct']),
     parts: isDay ? toParts(summary['parts']) : [],
   };
 }

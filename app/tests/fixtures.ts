@@ -25,7 +25,7 @@ export const daySummary = {
   v: 1,
   stale: false,
   period: { kind: 'day' },
-  total: { actual: 4.6, forecast: 8.64, lastYear: 7.95, expected: 6.84, deltaPct: -32.7 },
+  total: { actual: 4.6, forecast: 8.64, lastYear: 7.95, expected: 6.84, deltaPct: -32.7, actualDeltaPct: 8.4 },
   parts: [{ key: 'electricity', eur: 2.34, volume: 8.5 }, { key: 'gas', eur: 0.64, volume: 0.4 }],
   now: { eurPerHour: 0.25, todayEur: 4.6, houseW: 769, aircoW: 472, tempC: 6.2 },
 };
